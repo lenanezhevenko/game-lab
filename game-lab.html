@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="flow">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Game Lab: 28 Games to Research</title>
+<meta name="claude:search" content="A wall of 31 screens for a high-school class: 28 games from game theory and behavioural economics, each a dark neon slide with a five-step research route (Question, Setup, Run, Measure, Compare), a key number and a research question. Students open a game, read how to run it in class for points, and pick one for their own experiment. Like a game-theory lab menu or a research starter deck.">
+<script>
+(function(){var d=document.documentElement,w=window.innerWidth,h=window.innerHeight;
+if(w>=1000&&h>0&&w/h>=1.2){d.setAttribute('data-mode','stage');d.style.setProperty('--k',Math.min(w/1280,h/720).toFixed(4));}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Game Lab house style: a night-time game laboratory, neon glows on dark indigo, a faint lab grid.
+     One fixed dark theme by choice. Each world group has its own glow colour (--g), set from G in the script.
+     Layout: a 1280x720 stage scaled to the window on wide screens; a single flowing column on phones. */
+  --void:#0a0620; --deep:#120a34; --panel:#1b1149; --line:rgba(169,139,255,.32);
+  --ink:#f2edff; --dim:#aba3d6;
+  --teal:#35e8d6; --acid:#b8ff4a; --violet:#a98bff; --magenta:#ff62ba; --amber:#ffc857; --sky:#62b6ff; --coral:#ff8a66;
+  --display:"Exo 2","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --g:var(--teal);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button{font:inherit;color:inherit}
+a{color:var(--teal)}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
+[hidden]{display:none !important}
+svg{user-select:none}
+
+.frame{min-height:100%;display:flex;justify-content:center}
+.stage{flex:1;min-width:0;max-width:780px;display:flex;flex-direction:column;position:relative;
+  background:
+    radial-gradient(900px 520px at 12% -8%,rgba(126,72,255,.42),transparent 62%),
+    radial-gradient(760px 480px at 100% 108%,rgba(53,232,214,.17),transparent 60%),
+    radial-gradient(520px 360px at 78% 12%,rgba(255,98,186,.11),transparent 65%),
+    var(--deep)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:
+    linear-gradient(rgba(169,139,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(169,139,255,.07) 1px,transparent 1px);
+  background-size:40px 40px}
+.view{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;z-index:1}
+
+/* ---------- console: the wall of screens ---------- */
+.console{padding:18px 16px 16px;gap:14px}
+.chead{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.console h1{font-family:var(--display);font-size:26px;line-height:1.12;font-weight:800;letter-spacing:.01em;text-wrap:balance}
+.console h1 .acc{color:var(--acid)}
+.lede{font-size:14px;color:var(--dim);max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.chip{white-space:nowrap;border:1px solid var(--line);background:rgba(27,17,73,.6);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--g)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);flex:none}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+@media (min-width:540px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{appearance:none;border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--ink);transition:opacity .2s}
+.tile.dim{opacity:.2}
+.scr{display:block;position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#07041a;
+  box-shadow:0 0 0 1.5px var(--line),0 4px 14px rgba(0,0,0,.45);transition:box-shadow .18s,transform .18s}
+.scr svg,.scr img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scr img{object-fit:cover}
+.scr img.hi{opacity:0;transition:opacity .25s}
+.scr img.hi.on{opacity:1}
+.num{position:absolute;left:6px;top:6px;z-index:2;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;line-height:1.35;color:#0a0620;background:var(--g);padding:0 5px;border-radius:4px}
+.ok{position:absolute;right:5px;top:4px;z-index:2;width:20px;height:20px;color:var(--teal);filter:drop-shadow(0 0 3px rgba(0,0,0,.9))}
+.tile:hover .scr,.tile:focus-visible .scr{box-shadow:0 0 0 2.5px var(--g),0 0 20px -2px var(--g);transform:translateY(-2px)}
+.tile:focus-visible{outline:none}
+.plate{display:block;min-width:0}
+.plate .nm{display:block;font-size:12.5px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+
+.go{grid-column:span 2;appearance:none;border:0;cursor:pointer;border-radius:12px;padding:10px 14px;min-height:64px;align-self:start;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font-family:var(--display);color:#fff;
+  background:linear-gradient(180deg,#7b4dff,#4a23c9);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),0 5px 0 #2a127a,0 0 26px rgba(123,77,255,.55)}
+.go b{font-size:15px;font-weight:800;letter-spacing:.08em;text-align:center;line-height:1.15}
+.go span{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#dcd2ff}
+.go:hover{filter:brightness(1.14)}
+.go:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),0 2px 0 #2a127a}
+
+.status{display:flex;justify-content:space-between;gap:8px 16px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.readout{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--teal);min-width:0;flex:1 1 260px}
+.sright{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hint{color:var(--dim);font-family:var(--mono);font-size:10.5px;font-weight:500}
+.linkbtn{appearance:none;border:0;background:none;padding:0;cursor:pointer;color:var(--dim);font-family:var(--mono);font-size:10.5px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.linkbtn:hover{color:var(--ink)}
+
+/* ---------- world: one slide and its scheme ---------- */
+.world{padding:12px 16px 18px;gap:12px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:rgba(27,17,73,.72);color:var(--ink);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;line-height:1.3}
+.btn:hover{border-color:var(--teal)}
+.btn.solid{background:var(--teal);color:#06231f;border-color:var(--teal);font-family:var(--mono);font-weight:700}
+.btn.solid:hover{filter:brightness(1.1)}
+.btn[aria-pressed="true"]{background:var(--violet);color:#120a34;border-color:var(--violet)}
+.count{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--dim);font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+
+.wmain{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;position:relative}
+.vp{appearance:none;border:0;padding:0;background:none;cursor:zoom-in;display:block;width:100%;border-radius:12px}
+.vp .scr{border-radius:12px;box-shadow:0 0 0 2px var(--g),0 0 26px -6px var(--g)}
+.phtitle{position:absolute;left:0;right:0;bottom:9%;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:0 8%}
+.phtitle b{font-family:var(--display);font-weight:800;font-size:clamp(15px,3.2vw,26px);letter-spacing:.06em;line-height:1.15;text-wrap:balance}
+.phtitle i{font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.picnav{display:none}
+.wtext{min-width:0;display:flex;flex-direction:column;gap:9px}
+.wtext .eyebrow{color:var(--g)}
+.wtext h1{font-family:var(--display);font-size:24px;line-height:1.12;font-weight:800;letter-spacing:.005em;text-wrap:balance;outline:none}
+.idea{font-size:15px;line-height:1.46}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:auto}
+.card{border-radius:12px;padding:9px 12px 10px;background:rgba(27,17,73,.86);border:1px solid var(--line);min-width:0}
+.card h3{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.card p{font-size:14px;line-height:1.42;overflow-wrap:break-word}
+.card.rem{border-left:3px solid var(--acid)}
+.card.rem h3{color:var(--acid)}
+.card.rem .hero{display:block;font-family:var(--display);font-size:23px;font-weight:800;line-height:1.1;color:var(--acid);margin-bottom:3px;font-variant-numeric:tabular-nums}
+.card.ask{border-left:3px solid var(--amber)}
+.card.ask h3{color:var(--amber)}
+
+.chain{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.sbox{background:rgba(27,17,73,.86);border:1px solid var(--line);border-top:2px solid var(--g);border-radius:10px;padding:8px 11px 9px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.sbox .k{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;line-height:1.25;text-transform:uppercase;color:var(--g)}
+.sbox p{font-size:14px;line-height:1.4;overflow-wrap:break-word}
+.conn{display:flex;align-items:center;justify-content:center;color:var(--g)}
+.conn svg{width:30px;height:16px;transform:rotate(90deg)}
+.conn.vs{font-family:var(--display);font-size:13px;font-weight:800;letter-spacing:.1em}
+.src{font-size:11.5px;color:var(--dim);line-height:1.5}
+.src a{color:var(--teal);text-underline-offset:2px}
+.rv.pending{visibility:hidden}
+
+/* phones: one column in reading order - picture, title, idea, scheme, number, question, sources */
+html[data-mode="flow"] .wmain,html[data-mode="flow"] .wtext{display:contents}
+html[data-mode="flow"] .vp{order:1}
+html[data-mode="flow"] .wtext > *{order:2}
+html[data-mode="flow"] .wtext > h1{margin-top:-6px}
+html[data-mode="flow"] .wtext > .idea{margin-top:-4px}
+html[data-mode="flow"] .chain{order:3}
+html[data-mode="flow"] .wtext > .cards{order:4}
+html[data-mode="flow"] .src,html[data-mode="flow"] .stu{order:5}
+
+/* picture only (phones): the picture with the navigation bar */
+html body[data-pic="1"] .wtext,body[data-pic="1"] .chain,body[data-pic="1"] .src,body[data-pic="1"] .stu{display:none}
+body[data-pic="1"] .vp{cursor:zoom-out}
+
+/* ---------- studio: image prompts and picture slots, shown only to people who can edit the page ---------- */
+.btn.hot{background:var(--acid);color:#14230a;border-color:var(--acid);font-weight:700}
+.btn.hot:hover{border-color:var(--acid);filter:brightness(1.08)}
+.sstat{flex:1 1 150px;min-width:0;font-family:var(--mono);font-size:11px;font-weight:500;line-height:1.3;color:var(--dim);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.sstat.good{color:var(--teal)}
+.sstat.warn{color:var(--amber)}
+.sstat.bad{color:#ff8f9c}
+.stu{display:flex;gap:4px 14px;align-items:baseline;flex-wrap:wrap;font-size:12px;line-height:1.42;color:var(--dim)}
+.stu .chk{flex:1 1 300px;min-width:0}
+.stu b{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acid);margin-right:7px}
+.linkbtn[aria-pressed="true"]{color:var(--acid)}
+body[data-drag="1"] .vp .scr,body[data-drag="1"] .tile .scr{box-shadow:0 0 0 2.5px var(--acid),0 0 26px -4px var(--acid)}
+.pd{width:min(720px,94vw);max-height:92vh;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.pd::backdrop{background:rgba(6,3,22,.74)}
+.pd h2{font-family:var(--display);font-size:20px;font-weight:800;margin-bottom:6px}
+.pd p{color:var(--dim);font-size:13px;margin-bottom:10px}
+.pd p.bad{color:#ff8f9c}
+.pd textarea{display:block;width:100%;height:min(290px,36vh);resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0c0728;color:var(--ink);font:500 12.5px/1.5 var(--mono)}
+.pd label{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:13px}
+.pd input[type="checkbox"]{accent-color:var(--acid);margin-top:3px}
+.pd .drow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pd ul{margin:12px 0 0;padding-left:18px;color:var(--dim);font-size:12.5px}
+
+/* ---------- exit quiz: one question at a time; the picture switches to the screen the answer comes from ---------- */
+.go.quiz{color:#04231f;background:linear-gradient(180deg,#4ff0e0,#17a89b);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.3),0 5px 0 #0a665e,0 0 26px rgba(53,232,214,.45)}
+.go.quiz span{color:#06413b;font-weight:700}
+.go.quiz:active{box-shadow:inset 0 0 0 2px rgba(255,255,255,.3),0 2px 0 #0a665e}
+@media (min-width:540px){.go.quiz{grid-column:span 1}}
+.btn.toquiz{border-color:var(--teal);color:var(--teal)}
+
+.quiz{padding:12px 16px 18px;gap:12px}
+.pips{display:flex;gap:5px;align-items:center}
+.pip{display:block;width:20px;height:8px;border-radius:4px;background:rgba(169,139,255,.3)}
+.pip.cur{background:var(--ink)}
+.pip.right{background:var(--acid)}
+.pip.wrong{background:var(--magenta)}
+.qmain{display:flex;flex-direction:column;gap:14px;min-width:0}
+.qbody{order:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.qside{order:2;display:flex;flex-direction:column;gap:8px;min-width:0}
+.qside .scr{border-radius:12px;box-shadow:0 0 0 2px var(--g),0 0 26px -6px var(--g)}
+.qcap{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap;font-size:13px;line-height:1.35;color:var(--dim)}
+.qcap b{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g)}
+.qcap .linkbtn{font-size:12px;color:var(--teal)}
+.qbody .eyebrow{color:var(--teal)}
+.qq{font-family:var(--display);font-size:22px;line-height:1.18;font-weight:800;letter-spacing:.005em;text-wrap:balance;outline:none}
+.qq.res{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
+.score{font-size:60px;line-height:1;color:var(--acid);font-variant-numeric:tabular-nums}
+.rank{font-size:24px;line-height:1.15}
+.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.opt{appearance:none;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 14px;text-align:left;cursor:pointer;
+  border:1px solid var(--line);border-radius:12px;background:rgba(27,17,73,.86);color:var(--ink);font-size:16px;line-height:1.3;font-weight:500;
+  transition:border-color .15s,box-shadow .15s,opacity .15s}
+.opt .key{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:rgba(169,139,255,.22);color:var(--violet);
+  font-family:var(--mono);font-size:13px;font-weight:700}
+.opt .ot{min-width:0;overflow-wrap:break-word}
+.opt:not([disabled]):hover{border-color:var(--teal);box-shadow:0 0 18px -8px var(--teal)}
+.opt[disabled]{cursor:default;color:var(--ink)}
+.opt.right{border-color:var(--acid);box-shadow:0 0 0 1.5px var(--acid),0 0 22px -8px var(--acid)}
+.opt.right .key{background:var(--acid);color:#14230a}
+.opt.wrong{border-color:var(--magenta);box-shadow:0 0 0 1.5px var(--magenta)}
+.opt.wrong .key{background:var(--magenta);color:#2a0618}
+.opt.off{opacity:.5}
+.card.verdict{border-left:3px solid var(--acid)}
+.card.verdict h3{color:var(--acid)}
+.card.verdict.no{border-left-color:var(--magenta)}
+.card.verdict.no h3{color:var(--magenta)}
+.qfoot{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;min-height:30px}
+.qfoot .btn{padding:7px 14px;font-size:13.5px}
+.review{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.review li{display:flex;gap:10px;align-items:center;padding:6px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(27,17,73,.7);font-size:14px;line-height:1.3}
+.review .mk{flex:none;display:block;width:18px;height:18px;color:var(--acid)}
+.review .mk svg{display:block;width:100%;height:100%}
+.review li.no .mk{color:var(--magenta)}
+.review .t{flex:1;min-width:0}
+.review .linkbtn{font-size:12px;color:var(--teal)}
+
+/* ---------- portal (entering a world) ---------- */
+#portal{position:fixed;z-index:50;overflow:hidden;background:#07041a;border-radius:12px;
+  transition:left .58s cubic-bezier(.7,0,.2,1),top .58s cubic-bezier(.7,0,.2,1),width .58s cubic-bezier(.7,0,.2,1),height .58s cubic-bezier(.7,0,.2,1),border-radius .58s}
+#portal.out{opacity:0;transition:opacity .34s ease}
+#portal .scr{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;box-shadow:none}
+#portal .phtitle{display:none}
+#portal .rings{position:absolute;inset:-60%;border-radius:50%;
+  background:repeating-radial-gradient(circle at 50% 50%,rgba(53,232,214,0) 0 26px,rgba(53,232,214,.34) 26px 29px);
+  animation:rings .72s ease-in both}
+#portal .cap{position:absolute;left:0;right:0;bottom:9%;text-align:center;color:var(--ink);font-family:var(--mono);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+@keyframes rings{from{transform:scale(.15);opacity:0}35%{opacity:1}to{transform:scale(1.5);opacity:0}}
+
+/* ---------- stage mode: one 1280x720 slide ---------- */
+html[data-mode="stage"] body{overflow:hidden;font-size:13px}
+html[data-mode="stage"] .frame{display:block;height:100%;min-height:0;position:relative}
+html[data-mode="stage"] .stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;max-width:none;overflow:hidden;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center}
+html[data-mode="stage"] .view{position:absolute;inset:0}
+html[data-mode="stage"] .console{padding:13px 28px 9px;gap:9px}
+html[data-mode="stage"] .console > *{flex:none}
+html[data-mode="stage"] .chead{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:20px}
+html[data-mode="stage"] .console h1{font-size:24px}
+html[data-mode="stage"] .lede{display:none}
+html[data-mode="stage"] .chips{flex-wrap:nowrap}
+html[data-mode="stage"] .grid{grid-template-columns:repeat(var(--cols,7),minmax(0,1fr));gap:7px 10px;margin:auto 0}
+html[data-mode="stage"] .tile{gap:3px}
+html[data-mode="stage"] .plate .nm{font-size:11px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html[data-mode="stage"] .go{min-height:0;padding:6px 12px}
+.go.one b{font-size:11.5px;letter-spacing:.04em}
+.go.one span{display:none}
+html[data-mode="stage"] .status{margin-top:0;padding-top:7px}
+html[data-mode="stage"] .readout{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-mode="stage"] .world{padding:10px 28px 9px;gap:8px}
+html[data-mode="stage"] .world > *{flex:none}
+html[data-mode="stage"] .wmain{grid-template-columns:832px minmax(0,1fr);gap:20px}
+html[data-mode="stage"] .wtext{gap:8px}
+html[data-mode="stage"] .wtext h1{font-size:30px}
+html[data-mode="stage"] .idea{font-size:16px;line-height:1.42}
+html[data-mode="stage"] .card p{font-size:14px;line-height:1.4}
+html[data-mode="stage"] .card.rem .hero{font-size:26px}
+html[data-mode="stage"] .phtitle b{font-size:30px}
+html[data-mode="stage"] .chain{grid-template-columns:var(--cols);gap:0 8px}
+html[data-mode="stage"] .conn svg{transform:none}
+html[data-mode="stage"] .sbox{padding:9px 12px 10px}
+html[data-mode="stage"] .sbox .k{font-size:12px}
+html[data-mode="stage"] .sbox p{font-size:var(--fs,14px);line-height:1.36}
+.chain.n2,.chain.n3{--fs:17px}
+.chain.n4{--fs:16px}
+.chain.n5{--fs:15px}
+.chain.n6{--fs:14.5px}
+html[data-mode="stage"] .src{margin-top:auto;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-mode="stage"] .stu{margin-top:auto}
+
+/* picture only (stage): the slide fills the whole stage */
+html[data-mode="stage"] body[data-pic="1"] .world{padding:0}
+html[data-mode="stage"] body[data-pic="1"] .bar{display:none}
+html[data-mode="stage"] body[data-pic="1"] .wmain{display:block;position:absolute;inset:0}
+html[data-mode="stage"] body[data-pic="1"] .vp{position:absolute;inset:0;width:100%;height:100%;outline:none}
+html[data-mode="stage"] body[data-pic="1"] .vp .scr{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
+html[data-mode="stage"] body[data-pic="1"] .phtitle b{font-size:46px}
+html[data-mode="stage"] body[data-pic="1"] .picnav{display:flex;position:absolute;right:14px;bottom:12px;z-index:3;gap:6px;align-items:center;opacity:.5;transition:opacity .2s}
+html[data-mode="stage"] body[data-pic="1"] .picnav:hover,html[data-mode="stage"] body[data-pic="1"] .picnav:focus-within{opacity:1}
+.picnav .btn{background:rgba(10,6,32,.82)}
+.picnav .count{background:rgba(10,6,32,.82);border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:var(--ink)}
+
+/* stage: type steps down when a world's text is longer than the slide allows (set by fitWorld) */
+html[data-mode="stage"] .world[data-tight] .idea{font-size:15px}
+html[data-mode="stage"] .world[data-tight="2"] .idea,html[data-mode="stage"] .world[data-tight="3"] .idea{font-size:14px;line-height:1.4}
+html[data-mode="stage"] .world[data-tight="2"] .card p,html[data-mode="stage"] .world[data-tight="3"] .card p{font-size:13px}
+html[data-mode="stage"] .world[data-tight="3"] .wtext h1{font-size:25px}
+html[data-mode="stage"] .world[data-tight="3"] .idea{font-size:13px}
+html[data-mode="stage"] .world[data-tight="3"] .card p{font-size:12px;line-height:1.36}
+html[data-mode="stage"] .world[data-tight="3"] .card.rem .hero{font-size:21px}
+
+/* exit quiz on the stage: picture on the left, question and answers on the right */
+html[data-mode="stage"] .quiz{padding:10px 28px 9px;gap:10px}
+html[data-mode="stage"] .quiz > *{flex:none}
+html[data-mode="stage"] .qmain{display:grid;grid-template-columns:600px minmax(0,1fr);gap:26px;align-items:start}
+html[data-mode="stage"] .qbody,html[data-mode="stage"] .qside{order:0}
+html[data-mode="stage"] .qbody{gap:11px}
+html[data-mode="stage"] .opts{gap:10px}
+html[data-mode="stage"] .qside{gap:10px}
+html[data-mode="stage"] .qside .card.rem .hero{font-size:26px}
+html[data-mode="stage"] .qcap{font-size:13.5px}
+html[data-mode="stage"] .qq{font-size:30px}
+html[data-mode="stage"] .opt{min-height:66px;padding:10px 16px;font-size:19px}
+html[data-mode="stage"] .opt .key{width:34px;height:34px;font-size:15px}
+html[data-mode="stage"] .card.verdict p{font-size:15.5px;line-height:1.4}
+html[data-mode="stage"] .qbody .idea{font-size:17px}
+html[data-mode="stage"] .review li{font-size:15px}
+html[data-mode="stage"] .score{font-size:76px}
+html[data-mode="stage"] .rank{font-size:30px}
+/* the type steps down when a question with its answers is taller than the slide (set by fitQuiz) */
+html[data-mode="stage"] .quiz[data-tight] .qq{font-size:26px}
+html[data-mode="stage"] .quiz[data-tight] .opt{min-height:54px;padding:8px 14px;font-size:17px}
+html[data-mode="stage"] .quiz[data-tight] .opts{gap:8px}
+html[data-mode="stage"] .quiz[data-tight="2"] .qq,html[data-mode="stage"] .quiz[data-tight="3"] .qq{font-size:23px}
+html[data-mode="stage"] .quiz[data-tight="2"] .opt,html[data-mode="stage"] .quiz[data-tight="3"] .opt{min-height:44px;padding:6px 12px;font-size:15px}
+html[data-mode="stage"] .quiz[data-tight="2"] .card.verdict p,html[data-mode="stage"] .quiz[data-tight="3"] .card.verdict p{font-size:14px}
+html[data-mode="stage"] .quiz[data-tight="3"] .qbody{gap:8px}
+html[data-mode="stage"] .quiz[data-tight="3"] .card.verdict p{font-size:13px;line-height:1.36}
+html[data-mode="stage"] .quiz[data-tight="3"] .review li{padding:4px 10px;font-size:13px}
+html[data-mode="stage"] .quiz[data-tight="3"] .score{font-size:56px}
+
+/* shown instead of the page when the lesson data has a mistake */
+.oops{padding:32px;max-width:760px;font-size:15px;line-height:1.5}
+.oops h1{font-family:var(--display);font-size:26px;margin-bottom:10px;color:var(--amber)}
+.oops li{margin:4px 0}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body data-view="console" data-pic="0">
+<div class="frame"><div class="stage" id="stage">
+  <section class="view console" id="console"></section>
+  <section class="view world" id="world" hidden></section>
+  <section class="view quiz" id="quiz" hidden></section>
+</div></div>
+<div id="portal" hidden aria-hidden="true"></div>
+<input type="file" id="pick" accept="image/*" hidden>
+<noscript><p style="color:#f2edff;padding:24px;font-family:sans-serif">This page needs JavaScript: it shows a wall of slides, each with a short scheme, and an exit quiz.</p></noscript>
+
+<script>
+"use strict";
+/* ================================================================================================
+   SIMULATOR GRID KIT, with an exit quiz
+   A lesson as a wall of screens. Every tile is one slide picture; a click opens its "world": the picture,
+   a short scheme, one thing to remember, one question and the sources. Dark cosmic style, 1280x720 stage
+   that scales to the window; one column on phones. Studio, shown to people who can edit the page, copies
+   each slide's image prompt and takes the finished picture back.
+
+   TO MAKE A NEW LESSON FROM THIS FILE
+   1. Copy the file. Change <title> and block 1 below. Leave block 2 (the engine) alone.
+   2. Publish it as a NEW artifact, then declare exactly these capabilities for it:
+        {"assets": {}, "db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}}
+      Without them the page still works as slides; Studio then opens only with #studio and keeps a picture
+      until reload.
+   3. The owner opens the page. Studio is on: open a screen, Copy prompt, generate the picture, paste it back.
+   4. When every picture is in, copy the ids from collection "pics" into BAKED, so they show without the store.
+   The page checks block 1 when it starts and, if something is wrong, names it instead of showing the wall.
+   This copy of the engine also runs an exit quiz: QUIZ in block 1, the "exit quiz" part of block 2 and its CSS.
+   A lesson without a quiz sets QUIZ = null and behaves exactly like the plain kit.
+   ================================================================================================ */
+
+/* LESSON:BEGIN ===== block 1: the lesson. Everything a new lesson changes is here. ===== */
+
+/* A short unique name for this page. It prefixes what the page remembers in the browser. */
+const KEY = "game-lab-g11";
+
+/* ----- every visible string of the lesson ----- */
+const UI = {
+  eyebrow: "Games, Chance and Choice · Grade 11",
+  h1: 'Game Lab: <span class="acc">28 games to research</span>',
+  lede: "Pick a game to step inside. Every screen is one game you can play in class, with a five-step route for turning it into your own research: Question, Setup, Run, Measure, Compare.",
+  status0: "GAME LAB · 31 screens · 28 games in 6 worlds · pick a screen to step inside",
+  start: "ENTER THE GAME LAB", startSub: "start at screen 01",
+  all: "All", entering: "Entering screen", slot: "picture slot",
+  back: "← Lab", picOnly: "Picture only", steps: "Step by step", reveal: "Reveal ›", toConsole: "Lab ›",
+  scheme: "Route", console: "Lab", rem: "Remember", ask: "Research question", sources: "Sources: ", clear: "clear checkmarks",
+  hint: "Keys: ← → screens · F picture only · S step by step · Esc lab",
+  hintStudio: "In a world: C copy prompt · N next empty + copy · paste the picture",
+  quiz: "EXIT QUIZ", quizSub: "", quizBest: "best score", quizTitle: "Exit quiz",
+  toQuiz: "Exit quiz ›", qBack: "← Back to the quiz",
+  qWord: "question", qOf: "of", qAnswers: "Answers", qHint: "",
+  qRight: "Correct", qWrong: "Not this time", qRightA: "Right answer", qWrongA: "Your answer",
+  qNext: "Next question ›", qFinish: "See the result ›", qAgain: "Try again", qResult: "Result", qScore: "right so far",
+  qCap: "", qCapDone: "", qFrom: "From screen", qOpen: "Open screen",
+  qRanks: [[0, "", ""]]
+};
+
+/* ----- world groups ----- */
+const G = {
+  lab:    {name: "Lab",         tag: "Game Lab",                           color: "var(--teal)"},
+  dil:    {name: "Dilemmas",    tag: "World 1 · Dilemmas",                 color: "var(--violet)"},
+  fair:   {name: "Fairness",    tag: "World 2 · Fairness",                 color: "var(--magenta)"},
+  guess:  {name: "Guess & Mix", tag: "World 3 · Guessing and Mixing",      color: "var(--acid)"},
+  commit: {name: "Commitment",  tag: "World 4 · Commitment and Bargaining", color: "var(--amber)"},
+  info:   {name: "Information", tag: "World 5 · Auctions, Signals, Votes",  color: "var(--sky)"},
+  fast:   {name: "Fast & Slow", tag: "World 6 · Fast and Slow Thinking",   color: "var(--coral)"}
+};
+
+/* ----- sources: every address opened, every Remember number found on its page (10 Dec 2026) ----- */
+const R = {
+  cards:     ["Research cards for all 28 games", "research-cards.html"],
+  rc03:      ["Research card 03", "research-cards.html#g03"],
+  rc04:      ["Research card 04", "research-cards.html#g04"],
+  rc05:      ["Research card 05", "research-cards.html#g05"],
+  rc06:      ["Research card 06", "research-cards.html#g06"],
+  rc07:      ["Research card 07", "research-cards.html#g07"],
+  rc08:      ["Research card 08", "research-cards.html#g08"],
+  rc09:      ["Research card 09", "research-cards.html#g09"],
+  rc10:      ["Research card 10", "research-cards.html#g10"],
+  rc11:      ["Research card 11", "research-cards.html#g11"],
+  rc12:      ["Research card 12", "research-cards.html#g12"],
+  rc13:      ["Research card 13", "research-cards.html#g13"],
+  rc14:      ["Research card 14", "research-cards.html#g14"],
+  rc15:      ["Research card 15", "research-cards.html#g15"],
+  rc16:      ["Research card 16", "research-cards.html#g16"],
+  rc17:      ["Research card 17", "research-cards.html#g17"],
+  rc18:      ["Research card 18", "research-cards.html#g18"],
+  rc19:      ["Research card 19", "research-cards.html#g19"],
+  rc20:      ["Research card 20", "research-cards.html#g20"],
+  rc21:      ["Research card 21", "research-cards.html#g21"],
+  rc22:      ["Research card 22", "research-cards.html#g22"],
+  rc23:      ["Research card 23", "research-cards.html#g23"],
+  rc24:      ["Research card 24", "research-cards.html#g24"],
+  rc25:      ["Research card 25", "research-cards.html#g25"],
+  rc26:      ["Research card 26", "research-cards.html#g26"],
+  rc27:      ["Research card 27", "research-cards.html#g27"],
+  rc28:      ["Research card 28", "research-cards.html#g28"],
+  rc29:      ["Research card 29", "research-cards.html#g29"],
+  rc30:      ["Research card 30", "research-cards.html#g30"],
+  pd:        ["Stanford Encyclopedia of Philosophy: Prisoner's Dilemma", "https://plato.stanford.edu/entries/prisoner-dilemma/"],
+  pdw:       ["Wikipedia: Prisoner's dilemma", "https://en.wikipedia.org/wiki/Prisoner%27s_dilemma"],
+  tft:       ["Wikipedia: Tit for tat", "https://en.wikipedia.org/wiki/Tit_for_tat"],
+  pgg:       ["Wikipedia: Public goods game", "https://en.wikipedia.org/wiki/Public_goods_game"],
+  trust:     ["Wikipedia: Trust game", "https://en.wikipedia.org/wiki/Trust_game"],
+  stag:      ["Wikipedia: Stag hunt", "https://en.wikipedia.org/wiki/Stag_hunt"],
+  chicken:   ["Wikipedia: Chicken (game)", "https://en.wikipedia.org/wiki/Chicken_(game)"],
+  ult:       ["Wikipedia: Ultimatum game", "https://en.wikipedia.org/wiki/Ultimatum_game"],
+  dict:      ["Wikipedia: Dictator game", "https://en.wikipedia.org/wiki/Dictator_game"],
+  fehr:      ["Fehr & Gächter (2002), Altruistic punishment in humans, Nature", "https://doi.org/10.1038/415137a"],
+  g23:       ["Wikipedia: Guess 2/3 of the average", "https://en.wikipedia.org/wiki/Guess_2/3_of_the_average"],
+  rps:       ["Wang, Xu & Zhou (2014), Rock-Paper-Scissors experiment, Scientific Reports", "https://www.nature.com/articles/srep05830"],
+  bin:       ["Wikipedia: Binary search", "https://en.wikipedia.org/wiki/Binary_search"],
+  hot:       ["Wikipedia: Hot hand", "https://en.wikipedia.org/wiki/Hot_hand"],
+  dollar:    ["Wikipedia: Dollar auction", "https://en.wikipedia.org/wiki/Dollar_auction"],
+  smart:     ["Benartzi & Thaler (2013), Chicago Booth Review", "https://www.chicagobooth.edu/review/2013/september/retirement-savings"],
+  rub:       ["Wikipedia: Rubinstein bargaining model", "https://en.wikipedia.org/wiki/Rubinstein_bargaining_model"],
+  curse:     ["Wikipedia: Winner's curse", "https://en.wikipedia.org/wiki/Winner%27s_curse"],
+  vickrey:   ["Wikipedia: Vickrey auction", "https://en.wikipedia.org/wiki/Vickrey_auction"],
+  signal:    ["Wikipedia: Signalling (economics)", "https://en.wikipedia.org/wiki/Signalling_(economics)"],
+  condorcet: ["Wikipedia: Condorcet paradox", "https://en.wikipedia.org/wiki/Condorcet_paradox"],
+  truel:     ["Wikipedia: Truel", "https://en.wikipedia.org/wiki/Truel"],
+  schelling: ["Wikipedia: Schelling's model of segregation", "https://en.wikipedia.org/wiki/Schelling%27s_model_of_segregation"],
+  anchor:    ["Wikipedia: Anchoring effect", "https://en.wikipedia.org/wiki/Anchoring_effect"],
+  frame:     ["Wikipedia: Framing effect", "https://en.wikipedia.org/wiki/Framing_effect_(psychology)"],
+  loss:      ["Wikipedia: Loss aversion", "https://en.wikipedia.org/wiki/Loss_aversion"],
+  crt:       ["Wikipedia: Cognitive reflection test", "https://en.wikipedia.org/wiki/Cognitive_reflection_test"],
+  fred:      ["Frederick (2005), Cognitive Reflection and Decision Making (free PDF on the page)", "https://www.aeaweb.org/articles?id=10.1257/089533005775196732"],
+  tfs:       ["Kahneman (2011), Thinking, Fast and Slow", "https://en.wikipedia.org/wiki/Thinking,_Fast_and_Slow"],
+  endow:     ["Wikipedia: Endowment effect", "https://en.wikipedia.org/wiki/Endowment_effect"],
+  linda:     ["Wikipedia: Conjunction fallacy", "https://en.wikipedia.org/wiki/Conjunction_fallacy"]
+};
+
+/* ----- the worlds, in slide order -----
+   Every game uses the same five-step research route: Question → Setup → Run → Measure → Compare.
+   All stakes are points, never money. */
+const ROUTE = (q, s, r, m, c) => [["Question", q], ["Setup", s], ["Run", r], ["Measure", m], ["Compare", c]];
+
+const S = [
+/* ---------- frame ---------- */
+{ g:"lab", name:"Welcome to the Game Lab",
+  idea:"28 games from game theory and psychology. Each screen is a game you can play in class and turn into your own research project, step by step.",
+  kind:"flow", boxes: ROUTE(
+    "One clear question that real players can answer with their choices.",
+    "Rules, points, players, and the one condition you will change.",
+    "Play it the same way with every group. Write down every choice.",
+    "Turn choices into numbers: shares, averages, medians, charts.",
+    "Put two conditions side by side. Is the gap bigger than chance?"),
+  rem:["28 games · 6 worlds","Every game screen follows the same five-step route, so you can compare games and choose the one that fits your question."],
+  ask:"Which everyday decision in your life looks most like a game with rules?", src:["cards"] },
+
+{ g:"lab", name:"Lab Map",
+  idea:"Six worlds, from games that test trust to the quick mistakes of the fast mind. Walk the route in order, or jump to the world you like.",
+  kind:"flow", boxes:[
+    ["Dilemmas","Help the group or help yourself? Six games about cooperation."],
+    ["Fairness","Will people lose points to stop an unfair split? Three games."],
+    ["Guess & Mix","Guess what others think, and stay unpredictable. Four games."],
+    ["Commitment","Promises, traps and offers that change the game. Three games."],
+    ["Information","Auctions, signals and votes. Six games."],
+    ["Fast & Slow","Quick thinking errors you can test with a form. Six games."]],
+  rem:["Points, not money","Every game in this lab is played for points. Points make choices real enough to measure, with nothing real to lose."],
+  ask:"Which world matches a question you already care about?", src:["cards"] },
+
+/* ---------- World 1 · Dilemmas ---------- */
+{ g:"dil", name:"Prisoner's Dilemma",
+  idea:"Two players choose Cooperate or Defect at the same time. Defecting is better for each player, whatever the other does, yet both defecting is worse than both cooperating.",
+  kind:"flow", boxes: ROUTE(
+    "Do people cooperate when they play only once and cannot be punished?",
+    "Both cooperate: 6 each. Both defect: 2 each. One defects: 10 and 0.",
+    "Secret choices on paper, then reveal. New partner each time, no talking.",
+    "Share of Cooperate choices. Ask each player why they chose it.",
+    "Five minutes of talking before the game vs no talking. One change only."),
+  rem:["T > R > P > S","Temptation beats Reward, Reward beats Punishment, Punishment beats the Sucker's payoff. Change this order and it is no longer a prisoner's dilemma."],
+  ask:"Does five minutes of talking before the game raise cooperation, even when promises cannot be checked?", src:["pd","pdw","rc03"] },
+
+{ g:"dil", name:"Tit for Tat",
+  idea:"Play the same dilemma many times with the same partner and the future starts to matter. Tit for Tat cooperates first, then copies the partner's last move.",
+  kind:"flow", boxes: ROUTE(
+    "Does cooperation grow when partners play many rounds together?",
+    "Prisoner's dilemma points. Pairs stay together for 10 rounds.",
+    "Group A knows round 10 is the last. Group B does not know when it ends.",
+    "Cooperation rate in every round. Who copies the partner's last move?",
+    "Line chart of rounds 1–10 for A and B. Does A drop at the end?"),
+  rem:["Won 2 of 2","In Axelrod's two computer tournaments around 1980, Tit for Tat was both the simplest strategy and the most successful one."],
+  ask:"Does cooperation collapse in the last round when players know the game is about to end?", src:["tft","rc04"] },
+
+{ g:"dil", name:"The Common Pot",
+  idea:"Each player secretly puts points into a common pot. The pot is multiplied and shared equally. The group wins if all give, but each player wins most by giving nothing.",
+  kind:"flow", boxes: ROUTE(
+    "How much do people give to a common pot, and does it fall over time?",
+    "Groups of 4, 10 points each. The pot is doubled and shared by all 4.",
+    "8 rounds of secret contributions. Show only the pot total each round.",
+    "Average contribution in each round, as a share of the 10 points.",
+    "Pot × 1.5 vs pot × 3. Does a bigger multiplier make people give more?"),
+  rem:["1 < m < n","The multiplier m must be bigger than 1 but smaller than the number of players n. Only then is giving good for the group and bad for the giver."],
+  ask:"Do people give more when everyone can see who gave what, not only the total?", src:["pgg","rc05"] },
+
+{ g:"dil", name:"Trust Game",
+  idea:"The investor sends part of 10 points to a trustee, and the amount is tripled. The trustee then decides how much to send back. Nothing forces them to return a single point.",
+  kind:"flow", boxes: ROUTE(
+    "How much do people trust a stranger, and is that trust repaid?",
+    "Investor has 10 points. Anything sent is tripled. Trustee returns any amount.",
+    "Anonymous pairs. The trustee decides after seeing what was sent.",
+    "Points sent, points returned, and the share returned of what arrived.",
+    "Classmate vs student from another class. Who gets more trust?"),
+  rem:["Sent × 3","The experimenter triples what is sent. Berg, Dickhaut and McCabe introduced the game in 1995 and first called it the Investment Game."],
+  ask:"Do people who send more as investors also return more when the roles are switched?", src:["trust","rc06"] },
+
+{ g:"dil", name:"Stag Hunt",
+  idea:"Hunt the stag together for a big prize, or catch a hare alone for a small, safe one. The stag only works if both choose it, so trust in the partner decides.",
+  kind:"flow", boxes: ROUTE(
+    "When do people choose the big shared prize over the small safe one?",
+    "Both Stag: 8 each. Hare: 3, whatever the partner does. Stag alone: 0.",
+    "Pairs choose in secret. 5 rounds with the same partner.",
+    "Share choosing Stag in round 1 and in round 5.",
+    "Hare worth 3 vs hare worth 5. Does a safer hare kill the stag?"),
+  rem:["2 equilibria","Both Stag is the best outcome and both Hare is the safe one. Both are stable: no player gains by switching alone."],
+  ask:"How big must the safe prize be before most people stop trusting their partner?", src:["stag","rc07"] },
+
+{ g:"dil", name:"Chicken",
+  idea:"Two players race toward each other. The one who swerves is the chicken; if no one swerves, both crash. Each player wants the other to give in first.",
+  kind:"flow", boxes: ROUTE(
+    "Who gives in first, and does a visible commitment change that?",
+    "Both swerve: 5. Straight vs swerve: 8 and 2. Both straight: 0.",
+    "Pairs choose in secret. In half the rounds one player announces first.",
+    "Share of Straight choices and how often pairs crash.",
+    "Rounds with an announcement vs without. Who wins when one commits?"),
+  rem:["2 + 1 equilibria","Two stable outcomes where one swerves and one goes straight, plus a mixed one where both randomise. Chicken is the same game as hawk–dove."],
+  ask:"Does announcing \"I will not swerve\" win the game, or does it just cause more crashes?", src:["chicken","rc08"] },
+
+/* ---------- World 2 · Fairness ---------- */
+{ g:"fair", name:"Ultimatum Game",
+  idea:"A proposer offers a split of 10 points. The responder accepts or rejects. If rejected, both get nothing, so a purely selfish responder should accept any offer above zero.",
+  kind:"flow", boxes: ROUTE(
+    "What is the lowest offer people accept, and do proposers predict it?",
+    "10 points. Proposer offers 0 to 10. Responder accepts or rejects.",
+    "Responders write their minimum before they see the offer. Then reveal.",
+    "Average offer, and the share of rejections at each offer size.",
+    "10 points vs 100 points. Do bigger stakes change offers and rejections?"),
+  rem:["≈ 40% offered","A review of 37 studies found that the first player typically offers around 40% of the pie. Offers below 30% are often rejected."],
+  ask:"Do people reject low offers less often when a computer, not a person, made the offer?", src:["ult","rc09"] },
+
+{ g:"fair", name:"Dictator Game",
+  idea:"The dictator splits 10 points and the receiver has no say at all. Anything given is pure generosity, so this game measures fairness without fear of rejection.",
+  kind:"flow", boxes: ROUTE(
+    "How much do people give when the other person cannot answer back?",
+    "The dictator has 10 points and gives any amount. The receiver only waits.",
+    "Fully anonymous envelopes. Then a round where the receiver's name is shown.",
+    "Average amount given, and the share of dictators who give nothing.",
+    "Anonymous vs named receiver. Then compare with Ultimatum offers."),
+  rem:["18.3% → 27.2%","Charness and Gneezy (2008): giving rose from 18.3% to 27.2% of the money when dictators knew the receiver's last name."],
+  ask:"Do dictators give less when they earned their 10 points in a quiz first?", src:["dict","rc10"] },
+
+{ g:"fair", name:"Common Pot with Punishment",
+  idea:"The common pot again, with one change: after each round players may pay points to take points away from those who gave little. Punishing costs the punisher too.",
+  kind:"flow", boxes: ROUTE(
+    "Will people pay to punish free riders, and does it raise giving?",
+    "Groups of 4, pot × 2. After each round: pay 1 point to remove 3.",
+    "6 rounds without punishment, then 6 rounds with it. Same groups.",
+    "Average contribution per round, and points spent on punishing.",
+    "Rounds 1–6 vs 7–12 on one chart. Who punishes, and whom?"),
+  rem:["On: up · Off: down","Fehr and Gächter (2002): cooperation flourishes when costly punishment is possible and breaks down when it is ruled out."],
+  ask:"Do punished players give more in the next round, or do they punish back?", src:["fehr","pgg","rc11"] },
+
+/* ---------- World 3 · Guessing and Mixing ---------- */
+{ g:"guess", name:"Guess 2/3 of the Average",
+  idea:"Everyone writes a number from 0 to 100. The winner is closest to 2/3 of the average. Logic leads to 0, but the winner depends on how deeply the others think.",
+  kind:"flow", boxes: ROUTE(
+    "How many steps of \"I think that they think\" do people really take?",
+    "Whole numbers 0–100. Closest to 2/3 of the class average wins 10 points.",
+    "Round 1 in silence. Show the result. Then play round 2.",
+    "Average, winning number, and how many guesses sit near 33, 22 or 0.",
+    "Round 1 vs round 2, or your class vs a class that never studied games."),
+  rem:["Average guess: 33","A 2005 Danish newspaper contest had 19,196 players and an average guess of 33, so the winner needed about 22, nowhere near 0."],
+  ask:"Do students who studied game theory guess lower, and does that help them win?", src:["g23","rc12"] },
+
+{ g:"guess", name:"Rock-Paper-Scissors",
+  idea:"No move is best, so the safe plan is to be unpredictable: each move a third of the time. Penalty kicks work the same way: kick left or right, dive left or right.",
+  kind:"flow", boxes: ROUTE(
+    "Are people really random, or do they follow patterns after wins and losses?",
+    "Pairs play 30 rounds. Win: 1 point. Tie or loss: 0.",
+    "Same partner for all 30 rounds. Record every move in a table.",
+    "Share of rock, paper and scissors; the next move after a win or a loss.",
+    "After a win vs after a loss. Do winners repeat and losers switch?"),
+  rem:["36 · 33 · 32 %","360 students at Zhejiang University played rock, paper and scissors about 36%, 33% and 32% of the time: close to one third each."],
+  ask:"Can you beat a classmate in rounds 16–30 by learning their pattern from rounds 1–15?", src:["rps","rc13"] },
+
+{ g:"guess", name:"Guess My Number",
+  idea:"Find a number from 1 to 100 in five guesses, hearing \"higher\" or \"lower\" each time. Halving is perfect against a random number, but a clever chooser hides where you will not look.",
+  kind:"flow", boxes: ROUTE(
+    "Which numbers do people pick when they know the guesser will halve?",
+    "Chooser picks 1–100. Guesser has 5 tries: 5 points for try 1, down to 1.",
+    "Half the choosers are told the guesser will halve; half are not told.",
+    "Which numbers were chosen, and how many tries each guesser needed.",
+    "Told vs not told. Do told choosers avoid 50, 25, 75 and 37?"),
+  rem:["5 guesses → 31 numbers","Halving can reach at most 2⁵ − 1 = 31 numbers in five tries. The other 69 are safe hiding places for a smart chooser."],
+  ask:"If the chooser hides from halving, what should a smart guesser do instead?", src:["bin","rc14"] },
+
+{ g:"guess", name:"Hot Hand?",
+  idea:"After three baskets in a row, is a player \"hot\"? Psychologists first said streaks are just chance. Later work found a hidden counting bias and some real streaks.",
+  kind:"flow", boxes: ROUTE(
+    "After three hits in a row, is the next shot more likely to go in?",
+    "Each student takes 50 throws at a bin from the same spot.",
+    "Write the full sequence: H H M H … Ask the thrower to call \"hot\" moments.",
+    "Hit rate after 3 hits vs after 3 misses. The longest streak.",
+    "Your streaks vs 50 simulated coin flips with the same hit rate."),
+  rem:["1985 no · 2018 yes","Gilovich, Vallone and Tversky (1985) found no hot hand. Miller and Sanjurjo (2018) showed that their counting method hid real streak shooting."],
+  ask:"Do people who feel \"hot\" actually hit more, or do they only believe they will?", src:["hot","rc15"] },
+
+/* ---------- World 4 · Commitment and Bargaining ---------- */
+{ g:"commit", name:"The Dollar Auction",
+  idea:"A prize goes to the highest bidder, but the second-highest bidder also pays their bid. Each new bid looks smart on its own, and together they push the price above the prize.",
+  kind:"flow", boxes: ROUTE(
+    "How far above the prize will bidding go, and who stops first?",
+    "Prize: 10 points. Bids rise by 1. The top two bidders both pay.",
+    "Open bidding in groups of 5. Stop when no one raises for 10 seconds.",
+    "Final top bid, second bid, and the moment bids pass 10.",
+    "Groups who read about the trap first vs groups who did not."),
+  rem:["Bids pass the prize","In Martin Shubik's game, once the top bid reaches the value of the prize, only the auctioneer can still come out ahead."],
+  ask:"Does knowing about the trap in advance stop students from falling into it?", src:["dollar","rc16"] },
+
+{ g:"commit", name:"Tie Your Own Hands",
+  idea:"You know what to do, but you put it off. A commitment device makes delay costly in advance, like the book's story of dieters who signed a deal they could not take back.",
+  kind:"flow", boxes: ROUTE(
+    "Does a public promise with a small penalty help people finish a task?",
+    "A real task: read 3 short articles in one week. Points for each one.",
+    "Group A sets its own deadlines and loses points if late. Group B does not.",
+    "Share of tasks finished on time, and how close to the deadline.",
+    "Commitment group vs free group. Who finished more, and when?"),
+  rem:["3.5% → 13.6%","Save More Tomorrow: workers who committed in advance to save part of future pay raises almost quadrupled their savings rate in under four years."],
+  ask:"If a commitment is offered but not forced, how many people choose it for themselves?", src:["smart","rc17"] },
+
+{ g:"commit", name:"Split the Pie",
+  idea:"Two players take turns proposing how to split a pie that shrinks after every \"no\". Waiting costs both of them, so the first offer has real power.",
+  kind:"flow", boxes: ROUTE(
+    "Does the first proposer get more, and does a shrinking pie speed up deals?",
+    "20 points. Players take turns making offers. Each \"no\" removes 4 points.",
+    "5 minutes per pair. Half the pairs: shrinking pie. Half: pie stays at 20.",
+    "Rounds until a deal, and the first proposer's share of the final split.",
+    "Shrinking vs fixed pie. Does the first mover gain more when time costs?"),
+  rem:["1 / (1 + d)","Rubinstein's model: the first proposer gets 1/(1+d) of the pie, where d is the part kept after each delay. Patient players move toward 50–50."],
+  ask:"Do bold first offers get better deals, or more rejections?", src:["rub","rc18"] },
+
+/* ---------- World 5 · Auctions, Signals, Votes ---------- */
+{ g:"info", name:"The Winner's Curse",
+  idea:"When everyone bids on something with one true value, the winner is the one who guessed highest. So winning is bad news: you probably paid too much.",
+  kind:"flow", boxes: ROUTE(
+    "Does the winner of a jar auction usually pay more than the jar is worth?",
+    "A jar of sweets with a value in points that only the teacher knows.",
+    "Everyone bids in secret. The highest bid wins and pays. Also collect estimates.",
+    "Average estimate, winning bid, and winning bid minus true value.",
+    "Groups of 4 vs groups of 20. Does the curse grow with more bidders?"),
+  rem:["Winning = bad news","In early oil-lease auctions, companies earned unexpectedly low returns year after year (Capen, Clapp and Campbell, 1971): the top estimate was usually too high."],
+  ask:"Do bidders lower their bids once they hear about the winner's curse?", src:["curse","rc19"] },
+
+{ g:"info", name:"Sealed Bids",
+  idea:"In a sealed auction you bid once, in secret. If you pay your own bid, you should bid below your value. If you pay the second-highest bid, your best plan is your true value.",
+  kind:"flow", boxes: ROUTE(
+    "Do people bid their true value when the winner pays the second bid?",
+    "Each bidder gets a secret card: the item is worth 1–100 points to them.",
+    "Same group, two auctions: winner pays own bid / winner pays second bid.",
+    "Bid minus value for every bidder in both auctions.",
+    "First-price vs second-price. Which gets bids closer to true values?"),
+  rem:["Pay the 2nd bid","In a Vickrey auction the highest bidder wins but pays the second-highest bid, so bidding your true value is the dominant strategy."],
+  ask:"Which of the two auctions earns the seller more points in your class?", src:["vickrey","rc20"] },
+
+{ g:"info", name:"Signals: Prove It",
+  idea:"How do you show a quality that others cannot see? Talk is cheap. A signal works only if it costs less for those who really have the quality.",
+  kind:"flow", boxes: ROUTE(
+    "Can buyers spot good products when only the sellers know the quality?",
+    "Sellers draw a secret card: a good product (10) or a poor one (4).",
+    "Round 1: sellers only describe. Round 2: a guarantee costs poor sellers more.",
+    "Prices paid for good and poor products; share of buyers who judged right.",
+    "Cheap talk vs costly signal. Do prices separate good from poor?"),
+  rem:["Costly to fake","Spence's idea: a signal is informative when it is very costly for low-quality senders and cheaper for high-quality ones."],
+  ask:"Which signals at school are cheap talk, and which are costly to fake?", src:["signal","rc21"] },
+
+{ g:"info", name:"The Voting Paradox",
+  idea:"Three voters, three options: A beats B, B beats C, and C beats A. The group has no clear favourite, so whoever sets the order of the votes can pick the winner.",
+  kind:"flow", boxes: ROUTE(
+    "Can the order of votes change the winner with the same voters?",
+    "Each student gets a secret card ranking three options: A, B and C.",
+    "Vote in pairs: A vs B, then the winner vs C. Repeat in other orders.",
+    "The winner under each voting order, and a table of all pair results.",
+    "Order 1 vs 2 vs 3. Does the agenda decide the result?"),
+  rem:["9.4% of elections","Across 265 real elections in 37 studies, 9.4% had a cycle. This may be too high, because cycles are more likely to be reported."],
+  ask:"When the class votes on real options, how often is there a cycle?", src:["condorcet","rc22"] },
+
+{ g:"info", name:"The Three-Way Duel",
+  idea:"Three players with different skill. Each strong player sees the other strong one as the main threat, so the weakest may survive best by not taking part at all.",
+  kind:"flow", boxes: ROUTE(
+    "Does the weakest player do best by staying out of the fight?",
+    "Dice decide hits: weak on 5–6, middle on 3–6, strong on 2–6.",
+    "Turns go weakest to strongest. Each turn: aim at a player or at the air.",
+    "Who survives in 20 games, and whom each player aims at.",
+    "Weak player aims at someone vs at the air. Which survives more?"),
+  rem:["Miss on purpose","For a duelist less accurate than both opponents, deliberately missing may be the best strategy: let the two strong players fight first."],
+  ask:"Does a computer simulation of 1,000 games give the same answer as your class?", src:["truel","rc23"] },
+
+{ g:"info", name:"Schelling's Neighbourhood",
+  idea:"Two kinds of neighbours each want just a few neighbours like themselves. Moving one by one, they end up completely split, although no one wanted that.",
+  kind:"flow", boxes: ROUTE(
+    "How mild can preferences be and still split the board into blocks?",
+    "A 10×10 grid, counters of two colours, and some empty squares.",
+    "A counter moves if fewer than 1 in 3 neighbours match it. Repeat.",
+    "Share of same-colour neighbours at the start and at the end.",
+    "Rules of 1 in 4, 1 in 3 and 1 in 2. Where does the split appear?"),
+  rem:["Mild wish, strong split","Schelling's model (1971): even a mild preference for similar neighbours can produce a highly segregated pattern."],
+  ask:"Can you find a moving rule that keeps the board mixed? What does it need?", src:["schelling","rc24"] },
+
+/* ---------- World 6 · Fast and Slow Thinking ---------- */
+{ g:"fast", name:"Anchoring",
+  idea:"An irrelevant number can pull an estimate toward it. People who first saw a wheel stop at 65 guessed much higher than people who saw it stop at 10.",
+  kind:"flow", boxes: ROUTE(
+    "Does a random first number change people's estimates?",
+    "Two versions of one Google Form: the first question shows 10 or 65.",
+    "Random half get each version. Then: what % of world countries are in Africa?",
+    "Median estimate in each group, and a histogram of all answers.",
+    "Low anchor vs high anchor. Is the gap bigger than chance would give?"),
+  rem:["25% vs 45%","Tversky and Kahneman (1974): after the wheel stopped on 10, the average estimate was 25%; after it stopped on 65, it was 45%."],
+  ask:"Do people who know about anchoring resist it, or are they pulled just as much?", src:["anchor","tfs","rc25"] },
+
+{ g:"fast", name:"Framing",
+  idea:"The same choice, described as lives saved or as lives lost, gets opposite answers. People avoid risk when they see gains and take risks to avoid losses.",
+  kind:"flow", boxes: ROUTE(
+    "Does a gain or a loss description change people's choices?",
+    "Same numbers, two forms: \"keep 20 of 60 points\" vs \"lose 40 of 60\".",
+    "Random half get each form. Choose: the sure option, or a 1-in-3 chance at all 60.",
+    "Share choosing the sure option in each form.",
+    "Gain form vs loss form. Compare the two shares and their error margins."),
+  rem:["72% safe · 78% risky","Tversky and Kahneman (1981): 72% chose the sure option when it saved 200 of 600 lives; 78% chose the risky one when 400 would die."],
+  ask:"Does the framing effect shrink when people see both versions side by side?", src:["frame","tfs","rc26"] },
+
+{ g:"fast", name:"Loss Aversion",
+  idea:"Losing 10 points hurts more than winning 10 points pleases. So many people refuse a fair coin-flip bet unless the possible win is much bigger than the loss.",
+  kind:"flow", boxes: ROUTE(
+    "How big must a win be before people accept a coin flip with a loss of 10?",
+    "Coin flip: lose 10 points or win X. Offer X = 10, 15, 20, 25 and 30.",
+    "Everyone says yes or no to each X. Then flip once for one chosen X.",
+    "The smallest X each student accepts, and the class median.",
+    "Median X ÷ 10 is your loss-aversion ratio. Compare it with about 2."),
+  rem:["Losses × 2","Losses tend to be treated as if they were about twice as large as an equal gain."],
+  ask:"Are people more loss averse with points they earned than with points they were given?", src:["loss","tfs","rc27"] },
+
+{ g:"fast", name:"The Bat and the Ball",
+  idea:"A bat and a ball cost $1.10. The bat costs $1 more than the ball. The fast answer, 10 cents, is wrong. Slow thinking has to check the fast answer.",
+  kind:"flow", boxes: ROUTE(
+    "Who gives the fast wrong answer, and does time pressure make it worse?",
+    "Three short trick questions like bat-and-ball in a Google Form.",
+    "Group A: 20 seconds per question. Group B: no time limit.",
+    "Correct answers out of 3, and how many gave the fast wrong answer.",
+    "Time limit vs no limit. Also: seen the puzzle before vs not."),
+  rem:["5¢, not 10¢","Kahneman reports that more than half of the students at Harvard, MIT and Princeton gave the fast answer, 10 cents (Thinking, Fast and Slow, ch. 3)."],
+  ask:"Does a warning like \"this is a trick question\" raise the score?", src:["crt","fred","tfs","rc28"] },
+
+{ g:"fast", name:"The Endowment Effect",
+  idea:"Once a thing is yours, it seems worth more. In a famous study, mug owners asked about twice as much to sell as other people would pay to buy the same mug.",
+  kind:"flow", boxes: ROUTE(
+    "Do owners value an object more than people who could buy it?",
+    "A random half of the class gets the same small object, such as a pen.",
+    "Owners name a selling price; non-owners name a buying price, in points.",
+    "Median selling price and median buying price.",
+    "Selling ÷ buying. Does the gap shrink for students who trade often?"),
+  rem:["$7 vs $3","Kahneman, Knetsch and Thaler: mug owners asked about $7 to sell, while buyers would pay only about $3 for the same mug."],
+  ask:"Does owning the pen for one day instead of five minutes raise the selling price?", src:["endow","tfs","rc29"] },
+
+{ g:"fast", name:"Linda the Bank Teller",
+  idea:"Linda sounds like an activist. Is she more likely a bank teller, or a bank teller and an activist? The second can never be more likely, yet most people choose it.",
+  kind:"flow", boxes: ROUTE(
+    "Do people judge a detailed story as more likely than a simpler one?",
+    "Write your own Linda-style profile of an invented student.",
+    "Random half see \"probability\" wording, half see \"out of 100 people\".",
+    "Share who choose the joint option \"A and B\" over \"A\".",
+    "Probability vs \"out of 100\" wording. Which gets fewer errors?"),
+  rem:["85%","In the original study, 85% of participants chose \"bank teller and active in the feminist movement\", which is the wrong answer."],
+  ask:"Does asking \"out of 100 people like Linda, how many…\" reduce the error?", src:["linda","tfs","rc30"] },
+
+/* ---------- exit ---------- */
+{ g:"lab", name:"Choose Your Game",
+  idea:"Pick one game, change one thing, and measure what happens. A small, clean experiment beats a big messy one.",
+  kind:"set", boxes:[
+    ["Pick","Choose the game whose question you would still want answered after 30 rounds of play."],
+    ["Change one thing","Keep the rules the same and change exactly one condition, so you know what caused the difference."],
+    ["Plan the data","Before you play, draw the empty table you will fill in. If you cannot draw it, the question is not ready."]],
+  rem:["1 game · 1 change","One question, one change, enough players: that is a research project you can finish and write up."],
+  ask:"Which game will you run, and what one thing will you change?", src:["cards"] }
+];
+
+/* ----- no exit quiz in this lesson ----- */
+const QUIZ = null;
+
+/* ----- image prompts, one per world, in the same order -----
+   Made for Gemini; each prompt is PROMPT_STYLE + scene + labels.
+   VISUAL CODE of the series: a night-time game laboratory. The players are pawn characters: smooth glossy
+   board-game pawns with a ball head on a bell-shaped body, two dot eyes, a small mouth, thin stick arms,
+   no hair, ears, nose or clothes, gliding without legs; each pawn has one body colour (teal, magenta, amber,
+   violet, sky blue, coral). Points are round glowing chips with no numbers. PAWN is repeated in every scene
+   that has players, because a bare "character" in a cartoon style can come back as someone else's character. */
+const PAWN = "pawn characters (original designs: smooth glossy board-game pawns, each with a round ball head on a bell-shaped body, two small dot eyes, a small simple mouth, thin stick arms with round hands, no hair, no ears, no nose, no clothes, no legs, they glide)";
+const SC = (what, body) => `Scene: Educational illustration for a high-school research lesson about ${what}, original character designs only, no humans. ${body}`;
+
+const PROMPT_STYLE = "Clean hand-drawn educational cartoon with bold smooth outlines, flat cel shading and soft glows; simple geometric shapes and simple, friendly expressions. Setting: a night-time game laboratory with a dark navy-indigo background, a faint glowing grid on the floor and walls, long lab tables, glowing game boards, shelves of dice, cards and jars of round chips. Neon palette: portal teal, acid green, violet, magenta, amber, sky blue and coral glows on dark indigo. Points are always shown as round glowing chips with no numbers on them. Widescreen 16:9. The only text allowed in the image is the labels listed at the end, rendered as crisp glowing all-caps signs in a clean rounded sans-serif, spelled exactly as written; no other text, letters or numbers anywhere.";
+const PROMPT_PREFIX = "Same drawing style as before. This is a new scene with a new background: draw only the characters and objects described below, exactly as described.";
+const CHECK_ALL = "Every label is spelled exactly as in the prompt, with no extra text or numbers. Players are pawns, never humans. If any character looks like one from a known cartoon or game, regenerate.";
+
+const PROMPTS = [
+{scene: SC("how to turn games into research", `The entrance of the game laboratory seen from the doorway. In the centre a long glowing lab table holds a giant game board divided into exactly six glowing zones in six colours: violet, magenta, acid green, amber, sky blue and coral. Three ${PAWN} stand at the table: a teal pawn holding a clipboard, an amber pawn placing a round chip on the board, a violet pawn looking through a big magnifying glass. On the floor in the foreground a glowing path of exactly five stepping stations runs from left to right, joined by arrows.`),
+ labels: `Labels: a big sign above the table "WELCOME TO THE GAME LAB"; on the five floor stations, in order from left to right, "QUESTION", "SETUP", "RUN", "MEASURE", "COMPARE".`,
+ note: "Exactly five floor stations in this order and exactly six zones on the board. No human anywhere."},
+
+{scene: SC("a map of six worlds of games", `A glowing holographic map floats above a round console table. Exactly six small floating islands sit on one dotted route curving from left to right, each with its own object: 1) two glass booths back to back, 2) a round pie cut into one big and one small slice, 3) three giant tokens: a stone, a sheet of paper and scissors, 4) a padlock on a chain, 5) an auction hammer beside a ballot box, 6) a lightning bolt beside a turtle. Two ${PAWN}, one teal and one coral, lean over the table and study the map.`),
+ labels: `Labels: title at the top "LAB MAP"; under the six islands, in order from left to right, "1 DILEMMAS", "2 FAIRNESS", "3 GUESS & MIX", "4 COMMITMENT", "5 INFORMATION", "6 FAST & SLOW".`,
+ note: "Exactly six islands on one route, labels in this order, each island with its own object."},
+
+{scene: SC("the prisoner's dilemma game", `Two separate glass booths stand back to back, so the players cannot see each other. In the left booth a teal pawn, in the right booth a magenta pawn: two ${PAWN}. Each booth has one control panel with exactly two big round buttons, a green one and a red one. Each pawn hovers a hand over its panel, thinking hard. Between the booths, on a small table, two stacks of glowing chips wait.`),
+ labels: `Labels: a sign above both booths "PRISONER'S DILEMMA"; on each panel the green button "COOPERATE" and the red button "DEFECT".`,
+ note: "Two booths back to back, two buttons on each panel; the pawns cannot see each other."},
+
+{scene: SC("repeated games and the strategy tit for tat", `Two ${PAWN}, one teal and one magenta, sit facing each other at a long lab table. Between them runs a long glowing strip with two rows of tiles, one row near each pawn, each tile holding a green or red chip. The magenta pawn's row repeats the teal pawn's row shifted one tile to the right, as if copying the last move. Both pawns look calm and focused.`),
+ labels: `Labels: a sign above the table "TIT FOR TAT"; a small sign at the end of the strip "ROUND AFTER ROUND".`,
+ note: "Two rows of tiles, the second copying the first one step later. Exactly two pawns."},
+
+{scene: SC("the public goods game", `Four ${PAWN} in four colours (teal, violet, magenta, amber) stand around a big glowing pot on a lab bench. The teal, violet and magenta pawns drop chips into the pot. The amber pawn keeps its own pile of chips hidden behind its back and looks sideways with a sly smile. Above the pot a glowing machine doubles the chips, and a shower of chips falls back equally toward all four pawns.`),
+ labels: `Labels: a sign above the scene "THE COMMON POT"; on the machine above the pot "DOUBLED".`,
+ note: "Exactly four pawns; three give, one hides chips. Chips fall back equally to all four."},
+
+{scene: SC("the trust game", `On the left, a teal ${PAWN.replace("pawn characters","pawn character")} pushes a small stack of chips into a glowing machine. The machine sends out a stack three times taller on the right, where a magenta pawn of the same design receives it and looks thoughtfully at an empty return chute that leads back to the teal pawn.`),
+ labels: `Labels: title at the top "TRUST GAME"; on the machine "TRIPLED"; above the return chute "SEND BACK?".`,
+ note: "The stack coming out is visibly about three times taller. The return chute is empty."},
+
+{scene: SC("the stag hunt game", `In the lab, a big glowing stag-shaped trophy sits on a high platform; two ropes hang from it and it can only be pulled down if two players pull together. On a low shelf nearby sit several small hare-shaped trophies that one player can pick up alone. Two ${PAWN}, one sky-blue and one amber, stand between the two choices, glancing at each other.`),
+ labels: `Labels: title at the top "STAG HUNT"; under the stag "STAG: TOGETHER"; under the hares "HARE: ALONE".`,
+ note: "The stag needs two ropes and two players; the hares are small and easy. No real animals, only trophies."},
+
+{scene: SC("the game of chicken", `A narrow glowing toy race track runs across the lab floor. Two small go-karts drive toward each other on it, each driven by one ${PAWN.replace("pawn characters","pawn character")}, a teal one and a magenta one, both gripping the wheel and staring forward. On each side of the track a side lane curves away. They have not crashed: there is still a gap between them.`),
+ labels: `Labels: title at the top "CHICKEN"; on the side lanes "SWERVE"; on the centre of the track "STRAIGHT".`,
+ note: "No crash, no damage, still a gap between the karts. Playful, not dangerous."},
+
+{scene: SC("the ultimatum game", `An amber ${PAWN.replace("pawn characters","pawn character")} holds out a tray with a round glowing pie cut into one big slice and one small slice; the small slice is pushed toward a violet pawn of the same design. The violet pawn's hand hovers between two buttons on a small stand, one green and one red, with a doubtful face.`),
+ labels: `Labels: title at the top "ULTIMATUM GAME"; on the green button "ACCEPT"; on the red button "REJECT".`,
+ note: "The offered slice is clearly the small one. Two pawns only."},
+
+{scene: SC("the dictator game", `A violet ${PAWN.replace("pawn characters","pawn character")} sits on a tall chair behind a desk with a big pile of chips and drops a few chips into an open envelope. Below, a small teal pawn of the same design stands and waits with open hands; there are no buttons or controls near the teal pawn.`),
+ labels: `Labels: title at the top "DICTATOR GAME"; a small sign by the teal pawn "NO SAY".`,
+ note: "The receiver has no buttons. Only a few chips go into the envelope."},
+
+{scene: SC("the public goods game with punishment", `Four ${PAWN} (teal, violet, magenta, amber) stand around a big glowing pot. The amber pawn's large pile of chips is losing three chips, which vanish in harmless sparkles, while the violet pawn pays one chip into a small glowing machine pointed at that pile. The other pawns watch. Nobody is hurt; only chips disappear.`),
+ labels: `Labels: title at the top "COMMON POT WITH PUNISHMENT"; on the small machine "PUNISH".`,
+ note: "Non-violent: only chips vanish. One chip paid, three chips removed."},
+
+{scene: SC("the guess two thirds of the average game", `A crowd of exactly twelve small ${PAWN} in many colours stands in rows, each holding up a blank card. Behind them a big glowing screen shows a bar chart with no numbers and exactly three taller bars spread across it. A glowing target arrow points at a low position on the chart's bottom edge.`),
+ labels: `Labels: title at the top of the screen "GUESS 2/3 OF THE AVERAGE"; under the target arrow "YOUR GUESS".`,
+ note: "The cards are blank. The chart has no numbers. Exactly twelve pawns."},
+
+{scene: SC("rock paper scissors and mixed strategies", `Two ${PAWN}, a teal one and a coral one, face each other across a lab table. Above the table float three giant glowing tokens: a round grey stone, a flat sheet of paper and an open pair of scissors. Each pawn reaches up toward a different token. In the background, a small football goal with a ball on the penalty spot.`),
+ labels: `Labels: title at the top "ROCK-PAPER-SCISSORS"; under the three tokens, from left to right, "ROCK", "PAPER", "SCISSORS".`,
+ note: "Objects, not hand signs. Exactly three tokens."},
+
+{scene: SC("a number guessing game", `A long wall of small identical locker doors with no numbers on them stretches across the lab. A magenta ${PAWN.replace("pawn characters","pawn character")} hides a glowing chip behind a door near the far left end. A teal pawn of the same design, holding a flashlight, is checking a door exactly in the middle of the wall. Two glowing arrow signs point left and right above the wall.`),
+ labels: `Labels: title at the top "GUESS MY NUMBER"; on the left arrow "LOWER"; on the right arrow "HIGHER".`,
+ note: "The doors have no numbers. The chip is hidden far from the middle."},
+
+{scene: SC("the hot hand question in sport", `A sky-blue ${PAWN.replace("pawn characters","pawn character")} throws a paper ball toward a glowing waste bin. Above, a long strip of round lights records the throws: green lights for hits and grey lights for misses, with a run of exactly three green lights in a row glowing brighter at the end. The pawn has a warm glow around it and a confident face.`),
+ labels: `Labels: title at the top "HOT HAND?"; above the green lights "HIT"; above the grey lights "MISS".`,
+ note: "Exactly three bright green lights in a row at the end of the strip."},
+
+{scene: SC("the dollar auction game", `A glass display case holds one big glowing prize chip. In front of it exactly five ${PAWN} in different colours raise blank bidding paddles. The two pawns at the front, a teal one and an amber one, sweat nervously; in front of each of them is a stack of chips taller than the prize chip.`),
+ labels: `Labels: title at the top "THE DOLLAR AUCTION"; on a small sign by the case "TOP TWO PAY".`,
+ note: "Paddles are blank. The two front stacks are taller than the prize."},
+
+{scene: SC("commitment devices", `A coral ${PAWN.replace("pawn characters","pawn character")} locks a small treasure chest full of glowing chips with a lock that has a glowing timer dial, and hands the only key to a sky-blue pawn of the same design, who takes it with a friendly nod. On the wall a board shows three blank task lines with empty checkboxes.`),
+ labels: `Labels: title at the top "TIE YOUR OWN HANDS"; on the timer lock "DEADLINE"; on the key's tag "PROMISE".`,
+ note: "The task lines are blank. The key goes to the friend."},
+
+{scene: SC("bargaining over a shrinking pie", `Two ${PAWN}, a violet one and an amber one, sit across a table with a big round glowing pie between them. Along the table edge, three pie outlines from large to small show the pie shrinking over time. The violet pawn offers with an open hand; the amber pawn thinks.`),
+ labels: `Labels: title at the top "SPLIT THE PIE"; by the violet pawn's hand "OFFER"; under the three shrinking outlines "EVERY NO SHRINKS IT".`,
+ note: "Three outlines shrink clearly from large to small."},
+
+{scene: SC("the winner's curse in auctions", `A big glass jar full of round glowing chips stands on a pedestal. A crowd of ${PAWN} in different colours has just finished bidding. The winning teal pawn holds the jar up, but its face shows sudden doubt. Next to it a balance scale shows the pile of chips it paid as heavier than the chips in the jar.`),
+ labels: `Labels: title at the top "THE WINNER'S CURSE"; a stamp on the pedestal "SOLD!".`,
+ note: "The paid pile is clearly heavier on the scale. The winner looks doubtful, not happy."},
+
+{scene: SC("sealed-bid auctions", `Two glowing ballot boxes for sealed bids stand side by side on a lab bench. ${PAWN} in different colours drop sealed blank envelopes into both boxes. One magenta pawn stands between the boxes, comparing them with a hand on its chin.`),
+ labels: `Labels: title at the top "SEALED BIDS"; on the left box "PAY YOUR BID"; on the right box "PAY THE SECOND BID".`,
+ note: "Envelopes are blank. Exactly two boxes."},
+
+{scene: SC("signalling hidden quality", `Two market stalls in the lab, each with an identical closed box. One seller, an amber ${PAWN.replace("pawn characters","pawn character")}, talks with big gestures and nothing else. The other seller, a sky-blue pawn of the same design, has put a big glowing shield-shaped seal on its box and pays a stack of chips for it. A violet buyer pawn of the same design studies both stalls through a magnifying glass.`),
+ labels: `Labels: title at the top "SIGNALS: PROVE IT"; over the talking seller "CHEAP TALK"; over the sealed box "COSTLY SIGNAL".`,
+ note: "The seal has no text on it. The two boxes look identical."},
+
+{scene: SC("the voting paradox", `Three glowing cubes marked with letters stand in a circle on a round table, joined by three thick glowing arrows that form a closed loop. Three ${PAWN}, teal, magenta and amber, stand at the table, each pointing at a different cube with a puzzled face.`),
+ labels: `Labels: title at the top "THE VOTING PARADOX"; on the three cubes "A", "B", "C".`,
+ note: "The arrows form a loop: A to B, B to C, C to A."},
+
+{scene: SC("a three-player duel game played with soft foam balls", `Three ${PAWN} stand in a triangle on a glowing floor, each holding a bright toy foam-ball launcher. They are different sizes: a small coral pawn, a medium amber pawn and a large violet pawn. The two bigger pawns aim their toy launchers at each other; the small coral pawn points its launcher straight up at the ceiling with a calm smile. Playful, no injuries.`),
+ labels: `Labels: title at the top "THE THREE-WAY DUEL"; next to the small pawn "AIM AT THE AIR".`,
+ note: "Toy foam-ball launchers only, nothing that looks like a real weapon. The smallest pawn aims upward."},
+
+{scene: SC("Schelling's model of segregation", `A big tabletop grid board in two halves joined by a glowing arrow from left to right. The left half shows teal and amber counters well mixed with a few empty squares; the right half shows the same counters grouped into large solid teal and amber blocks. A violet ${PAWN.replace("pawn characters","pawn character")} with a clipboard stands between the halves, surprised.`),
+ labels: `Labels: title at the top "SCHELLING'S NEIGHBOURHOOD"; above the left half "BEFORE"; above the right half "AFTER".`,
+ note: "Same number of counters on both halves; only the pattern changes."},
+
+{scene: SC("the anchoring effect", `A big spinning wheel with blank coloured segments stands on a stand, its pointer just stopped; a faint glowing ship's anchor shape sits at the centre of the wheel. Beside it a teal ${PAWN.replace("pawn characters","pawn character")} writes on a blank card, glancing back at the wheel.`),
+ labels: `Labels: title at the top "ANCHORING"; by the wheel's pointer "FIRST NUMBER"; above the card "YOUR ESTIMATE".`,
+ note: "The wheel segments and the card are blank, with no numbers."},
+
+{scene: SC("the framing effect", `Two identical glowing picture frames hang side by side, each around the same glass of water filled exactly to the middle. Under the left frame a green glow, under the right frame a red glow. A magenta ${PAWN.replace("pawn characters","pawn character")} looks from one frame to the other, confused that they feel different.`),
+ labels: `Labels: title at the top "FRAMING"; under the left frame "KEEP"; under the right frame "LOSE".`,
+ note: "Both glasses are exactly the same."},
+
+{scene: SC("loss aversion", `A big glowing balance scale stands on a lab bench. Each pan holds a pile of chips of exactly the same size, yet the right pan sinks low and the left pan rises. An amber ${PAWN.replace("pawn characters","pawn character")} looks at the scale with wide eyes.`),
+ labels: `Labels: title at the top "LOSS AVERSION"; on the left pan "WIN"; on the right pan "LOSE".`,
+ note: "The two piles are the same size; only the right pan sinks."},
+
+{scene: SC("fast and slow thinking with the bat and ball puzzle", `A shop counter in the lab holds a baseball bat and a ball, each with a blank price tag. On the left a sky-blue ${PAWN.replace("pawn characters","pawn character")} points at the ball at once, with a small lightning bolt above its head. On the right a violet pawn of the same design calmly works with a pencil on a blank notepad, with a small turtle sitting beside it.`),
+ labels: `Labels: title at the top "THE BAT AND THE BALL"; above the left pawn "FAST"; above the right pawn "SLOW".`,
+ note: "Blank price tags. The notepad shows no numbers."},
+
+{scene: SC("the endowment effect", `Two ${PAWN}: a coral pawn hugs a plain coffee mug tightly and points at a tall stack of chips; a teal pawn holds out a much smaller stack of chips toward the mug. The mug has no pattern and no writing.`),
+ labels: `Labels: title at the top "THE ENDOWMENT EFFECT"; above the coral pawn "SELL"; above the teal pawn "BUY"; on a small tag hanging from the mug "MINE".`,
+ note: "The asking stack is clearly about twice the offered one. Plain mug, no logo."},
+
+{scene: SC("the conjunction fallacy, known as the Linda problem", `A big glowing diagram on the lab floor: a large circle with a smaller circle completely inside it. A crowd of ${PAWN} in many colours squeezes into the small inner circle, while the larger circle around them is almost empty. A teal pawn with a clipboard watches from outside, shaking its head.`),
+ labels: `Labels: title at the top "LINDA"; on the large circle "BANK TELLER"; on the small inner circle "BANK TELLER AND ACTIVIST".`,
+ note: "The small circle sits fully inside the big one. Most pawns are in the small circle."},
+
+{scene: SC("choosing a research project", `The same game laboratory as the first slide, now seen from inside looking toward the open doorway. The giant game board with exactly six coloured zones glows, every zone now marked with a soft check-mark glow. Three ${PAWN}, teal, amber and violet, walk toward the door carrying a clipboard, a jar of chips and a notebook. On a lab bench a small printer prints a glowing ticket.`),
+ labels: `Labels: a sign above the door "CHOOSE YOUR GAME"; on three floor signs from left to right "PICK", "CHANGE ONE THING", "PLAN THE DATA".`,
+ note: "Six zones, each with a check-mark glow. The ticket is blank."}
+];
+
+/* LESSON:END */
+
+/* ===== block 2: the engine. Nothing below changes from lesson to lesson, except BAKED, PICS and PICDIR. ===== */
+
+/* ===== pictures =====
+   Every slide has one 16:9 picture in two sizes: 640 px wide for the wall of screens, 1920 px for a world.
+   A picture can come from three places, tried in this order (see picOf):
+   1. the page's shared store, filled from Studio in the browser: uploaded assets, their ids in collection "pics";
+   2. BAKED: asset ids written into this file ({7: {l: "largeId", s: "smallId"}}), so they show without the store;
+   3. files beside this page, PICDIR + slide-NN-640.jpg and PICDIR + slide-NN-1920.jpg, for the slides listed in PICS.
+   A slide with no picture shows a stand-by portal. */
+const PICS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]);
+const PICDIR = "slides/game-lab/";
+const BAKED = {};
+const pad = n => String(n).padStart(2, "0");
+
+/* ===== state ===== */
+let VIEW = "console", CUR = 0, FILTER = "all", STEPMODE = false, STEP = 0, MAXSTEP = 0, PIC = false, lastRouted = null, uid = 0;
+const VISITED = new Set();
+try{ JSON.parse(localStorage.getItem(KEY + "-visited") || "[]").forEach(n => { if(n >= 1 && n <= S.length) VISITED.add(n); }); }catch(e){}
+function saveVisited(){ try{ localStorage.setItem(KEY + "-visited", JSON.stringify([...VISITED])); }catch(e){} }
+
+/* ===== where a slide's picture comes from ===== */
+let REMOTE = {};          // shared store: slide number -> {l, s, w, h}; l and s are asset ids (large, small)
+const LOCAL = {};         // this tab only: slide number -> {l, s}, object URLs of a picture just added
+let STUDIO_OK = false, STUDIO = false;
+const okId = v => typeof v === "string" && /^[^\s\/\\?#]{8,200}$/.test(v) && v.indexOf("..") < 0;   // an opaque asset id, safe to put after /_blob/
+function keepPic(v){ return v && okId(v.l) && okId(v.s) ? {l: v.l, s: v.s, w: +v.w || 0, h: +v.h || 0} : null; }
+try{   // the store's contents as last seen, so pictures show at once on the next visit
+  const c = JSON.parse(localStorage.getItem(KEY + "-pics") || "{}");
+  for(const k in c){ const n = +k, v = keepPic(c[k]); if(v && n >= 1 && n <= S.length) REMOTE[n] = v; }
+}catch(e){}
+function picOf(n){
+  if(LOCAL[n]) return LOCAL[n];
+  const r = keepPic(REMOTE[n]) || keepPic(BAKED[n]);
+  if(r) return {l: "/_blob/" + r.l, s: "/_blob/" + r.s};
+  if(PICS.has(n)) return {l: PICDIR + "slide-" + pad(n) + "-1920.jpg", s: PICDIR + "slide-" + pad(n) + "-640.jpg"};
+  return null;
+}
+const imgSrc = (n, big) => { const p = picOf(n); return p ? (big ? p.l : p.s) : null; };
+const picCount = () => S.reduce((k, _, i) => k + (picOf(i + 1) ? 1 : 0), 0);
+
+/* ===== helpers ===== */
+const $ = (s, r) => (r || document).querySelector(s);
+const tint = (el, g) => { if(G[g] && G[g].color) el.style.setProperty("--g", G[g].color); return el; };   // a group's glow colour
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if(attrs) for(const k in attrs){
+    const v = attrs[k];
+    if(v == null || v === false) continue;
+    if(k === "class") el.className = v;
+    else if(k === "html") el.innerHTML = v;
+    else if(k.slice(0,2) === "on") el.addEventListener(k.slice(2), v);
+    else if(v === true) el.setAttribute(k, "");
+    else el.setAttribute(k, v);
+  }
+  for(const kid of kids.flat()){
+    if(kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const ARROW = '<svg viewBox="0 0 30 16" aria-hidden="true"><path d="M2 8h23m-7-6 7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* the stand-by portal shown until a slide's picture is in place */
+function placeholderSVG(n, bare){
+  const id = ++uid, cx = 80, cy = bare ? 38 : 46, r = 20 + (n * 5) % 7;
+  let stars = "";
+  for(let i = 0; i < 14; i++){
+    const x = (n * 37 + i * 61) % 150 + 5, y = (n * 23 + i * 41) % 80 + 5;
+    if(Math.hypot(x - cx, y - cy) > r + 9) stars += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 0.7 : 1.2}" fill="${i % 4 ? "#cfc6ff" : "#9ff3ea"}"/>`;
+  }
+  return `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><radialGradient id="pg${id}"><stop offset="0" stop-color="#2c1b7c"/><stop offset=".6" stop-color="#170c48"/><stop offset="1" stop-color="#07041a"/></radialGradient></defs>
+<rect width="160" height="90" fill="#07041a"/><circle cx="${cx}" cy="${cy}" r="64" fill="url(#pg${id})" opacity=".85"/>${stars}
+<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="none" style="stroke:var(--g)" stroke-width="1" opacity=".35"/>
+<circle cx="${cx}" cy="${cy}" r="${r}" fill="#0b0626" style="stroke:var(--g)" stroke-width="1.6"/>
+<circle cx="${cx}" cy="${cy}" r="${r - 5}" fill="none" style="stroke:var(--g)" stroke-width=".8" stroke-dasharray="2 3" opacity=".7"/>
+<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-family="'Exo 2',system-ui,sans-serif" font-size="14" font-weight="800" fill="#f2edff">${pad(n)}</text></svg>`;
+}
+function screenNode(n, big){
+  const s = S[n - 1], src = imgSrc(n, false);
+  const box = h("span", {class: "scr", html: placeholderSVG(n, big && !src)});
+  if(src){
+    const im = h("img", {src, alt: big ? `Slide ${n}: ${s.name}` : "", decoding: "async"});
+    im.addEventListener("error", () => im.remove());
+    box.append(im);
+    if(big){   // a sharper copy fades in over the small one once it has loaded
+      const hi = h("img", {class: "hi", src: imgSrc(n, true), alt: "", decoding: "async"});
+      hi.addEventListener("load", () => hi.classList.add("on"));
+      hi.addEventListener("error", () => hi.remove());
+      box.append(hi);
+    }
+  } else if(big){
+    box.append(h("span", {class: "phtitle"}, h("b", null, s.name.toUpperCase()), h("i", null, STUDIO ? "paste · drop a file · or click to upload" : UI.slot + " " + pad(n))));
+  }
+  return box;
+}
+
+/* ===== console ===== */
+function tileNode(n){
+  const s = S[n - 1], dim = FILTER !== "all" && s.g !== FILTER;
+  const say = `${pad(n)} · ${G[s.g].name.toUpperCase()} · ${s.name}`;
+  const scr = screenNode(n);
+  scr.append(h("span", {class: "num"}, pad(n)));
+  if(VISITED.has(n)) scr.append(h("span", {class: "ok", title: "visited", html: CHECK}));
+  return tint(h("button", {class: "tile" + (dim ? " dim" : ""), type: "button", "data-id": n, title: s.name,
+      "aria-label": `Slide ${n}. ${s.name}` + (VISITED.has(n) ? ". Visited" : ""),
+      onclick: e => enterWorld(n, e.currentTarget),
+      onmouseenter: () => setReadout(say), onfocus: () => setReadout(say),
+      onmouseleave: () => setReadout(), onblur: () => setReadout()},
+    scr,
+    h("span", {class: "plate"}, h("span", {class: "nm"}, s.name))), s.g);
+}
+function status0(){
+  if(!STUDIO) return UI.status0;
+  return `STUDIO · pictures ${picCount()}/${S.length} · ` + (CAP.db && CAP.assets ? "open a screen → copy prompt → paste picture" : "no storage in this view: pictures stay in this tab only");
+}
+function setReadout(text){ const r = $("#readout"); if(r) r.textContent = text || status0(); }
+function renderConsole(){
+  const v = $("#console"); v.innerHTML = "";
+  const chip = (code, label) => tint(h("button", {class: "chip", type: "button", "aria-pressed": String(FILTER === code),
+      onclick: () => { FILTER = code; renderConsole(); }}, code === "all" ? null : h("i", {class: "dot"}), label), code);
+  const groups = Object.keys(G).filter(k => S.some(s => s.g === k));
+  const grid = h("div", {class: "grid"});
+  for(let n = 1; n <= S.length; n++) grid.append(tileNode(n));
+  grid.append(h("button", {class: "go", type: "button", onclick: e => enterWorld(1, e.currentTarget)},
+    h("b", null, UI.start), h("span", null, UI.startSub)));
+  if(QUIZ) grid.append(h("button", {class: "go quiz", type: "button", id: "btnQuiz", onclick: () => go("quiz")},
+    h("b", null, UI.quiz), h("span", null, QZ.best == null ? UI.quizSub : `${UI.quizBest} ${QZ.best}/${QUIZ.items.length}`)));
+  v.append(
+    h("header", {class: "chead"},
+      h("div", {class: "ctitle"}, h("div", {class: "eyebrow"}, UI.eyebrow), h("h1", {html: UI.h1})),
+      h("p", {class: "lede"}, UI.lede),
+      groups.length > 1 ? h("div", {class: "chips", role: "group", "aria-label": "Show one world group"},
+        chip("all", UI.all + " " + S.length), groups.map(k => chip(k, G[k].name))) : null),
+    grid,
+    h("footer", {class: "status"},
+      h("div", {class: "readout", id: "readout", "aria-live": "polite"}, status0()),
+      h("div", {class: "sright"},
+        STUDIO && nextEmpty(0) ? h("button", {class: "linkbtn", type: "button", id: "btnEmpty", onclick: () => go("world-" + pad(nextEmpty(0)))}, "next empty: " + pad(nextEmpty(0))) : null,
+        STUDIO_OK ? h("button", {class: "linkbtn", type: "button", id: "btnStudio", "aria-pressed": String(STUDIO), title: "Image prompts and picture upload, for people who can edit this page", onclick: toggleStudio}, STUDIO ? "Studio: on" : "Studio: off") : null,
+        VISITED.size ? h("button", {class: "linkbtn", type: "button", onclick: () => { VISITED.clear(); saveVisited(); renderConsole(); }}, UI.clear) : null,
+        h("span", {class: "hint"}, STUDIO ? UI.hintStudio : UI.hint))));
+  fitGrid();
+}
+function fitGrid(){   // stage: the largest tiles that still leave the status line on the slide; the buttons fill the last row
+  const grid = $(".grid"), btn = $(".go"), qb = $(".go.quiz"), st = $(".status"), v = $("#console");
+  if(!grid || !btn) return;
+  for(const b of [btn, qb]) if(b){ b.style.height = ""; b.style.gridColumn = ""; b.classList.remove("one"); }
+  grid.style.removeProperty("--cols");
+  if(document.documentElement.dataset.mode !== "stage") return;
+  for(let cols = 3; cols <= 12; cols++){
+    const free = S.length % cols ? cols - S.length % cols : 0;
+    let span = free === 1 ? 1 : 2, qspan = 1, low = 0, qlow = 0;   // low: a button on a row of its own is a low bar, not a tile
+    if(qb){
+      if(free === 0){ qspan = Math.max(1, Math.round(cols * 0.4)); span = cols - qspan; low = qlow = 62; }
+      else if(free === 1){ qspan = cols; qlow = 62; }
+      else if(free === 2) span = 1;
+    }
+    grid.style.setProperty("--cols", cols);
+    const tall = grid.querySelector(".scr").offsetHeight;
+    btn.style.gridColumn = "span " + span; btn.classList.toggle("one", span === 1);
+    btn.style.height = (low || tall) + "px";
+    if(qb){ qb.style.gridColumn = "span " + qspan; qb.style.height = (qlow || tall) + "px"; }
+    if(st.offsetTop + st.offsetHeight <= v.clientHeight - 8) break;
+  }
+}
+
+/* ===== world ===== */
+function chainNode(s){
+  const cols = [], chain = h("section", {class: "chain k-" + s.kind + " n" + s.boxes.length, "aria-label": "Scheme"});
+  s.boxes.forEach((b, i) => {
+    if(i > 0 && s.kind === "flow"){ chain.append(h("div", {class: "conn rv", "data-step": i + 1, html: ARROW})); cols.push("26px"); }
+    if(i > 0 && s.kind === "vs"){ chain.append(h("div", {class: "conn vs rv", "data-step": i + 1}, "VS")); cols.push("30px"); }
+    chain.append(h("article", {class: "sbox rv", "data-step": i + 1}, h("div", {class: "k"}, b[0]), h("p", null, b[1])));
+    cols.push("minmax(0,1fr)");
+  });
+  chain.style.setProperty("--cols", cols.join(" "));
+  return chain;
+}
+function nextLabel(){
+  if(STEPMODE && !PIC && STEP < MAXSTEP) return UI.reveal;
+  return CUR < S.length ? pad(CUR + 1) + " ›" : QUIZ ? UI.toQuiz : UI.toConsole;
+}
+function renderWorld(){
+  const s = S[CUR - 1], v = $("#world"), N = s.boxes.length, P = PROMPTS[CUR - 1];
+  v.innerHTML = ""; v.className = "view world"; tint(v, s.g);
+  MAXSTEP = N + 2;
+  v.append(
+    h("div", {class: "bar"},
+      h("button", {class: "btn", type: "button", onclick: () => go("console")}, UI.back),
+      h("span", {class: "count"}, `${pad(CUR)} / ${S.length}`),
+      QUIZ && QZ.back ? h("button", {class: "btn toquiz", type: "button", id: "btnToQuiz", onclick: () => go("quiz")}, UI.qBack) : null,
+      STUDIO ? [
+        h("button", {class: "btn hot", type: "button", id: "btnCopy", title: "Copy this slide's image prompt (C)", onclick: () => copyPrompt(CUR)}, "Copy prompt"),
+        h("button", {class: "btn", type: "button", id: "btnUp", onclick: () => pickFile(CUR)}, "Upload picture"),
+        h("span", {class: "sstat", id: "sstat", role: "status"}),
+        h("button", {class: "btn", type: "button", id: "btnUndo", hidden: true, onclick: undoPicture}, "Undo"),
+        h("button", {class: "btn hot", type: "button", id: "btnNextCopy", hidden: true, title: "Go to the next slide without a picture and copy its prompt (N)", onclick: copyNext})
+      ] : h("span", {class: "spacer"}),
+      h("button", {class: "btn", type: "button", id: "btnPic", "aria-pressed": String(PIC), onclick: togglePic}, UI.picOnly),
+      h("button", {class: "btn", type: "button", id: "btnStep", "aria-pressed": String(STEPMODE), onclick: toggleStep}, UI.steps),
+      h("button", {class: "btn", type: "button", "aria-label": "Previous slide", onclick: backward}, "‹"),
+      h("button", {class: "btn solid", type: "button", id: "btnNext", "aria-label": "Next", onclick: forward}, nextLabel())),
+    h("div", {class: "wmain"},
+      h("button", {class: "vp", type: "button", id: "vp", "aria-label": "Slide picture. Press to switch between the picture alone and the picture with its scheme", onclick: vpClick}, screenNode(CUR, true)),
+      h("div", {class: "picnav"},
+        h("button", {class: "btn", type: "button", "aria-label": "Previous slide", onclick: backward}, "‹"),
+        h("span", {class: "count"}, `${pad(CUR)} / ${S.length}`),
+        h("button", {class: "btn", type: "button", "aria-label": "Next slide", onclick: forward}, "›"),
+        h("button", {class: "btn", type: "button", onclick: togglePic}, UI.scheme),
+        h("button", {class: "btn", type: "button", onclick: () => go("console")}, UI.console)),
+      h("div", {class: "wtext"},
+        h("div", {class: "eyebrow"}, G[s.g].tag),
+        h("h1", {tabindex: "-1"}, s.name),
+        h("p", {class: "idea"}, s.idea),
+        h("section", {class: "cards"},
+          h("article", {class: "card rem rv", "data-step": N + 1}, h("h3", null, UI.rem), h("span", {class: "hero"}, s.rem[0]), h("p", null, s.rem[1])),
+          h("article", {class: "card ask rv", "data-step": N + 2}, h("h3", null, UI.ask), h("p", null, s.ask))))),
+    chainNode(s),
+    STUDIO
+      ? h("footer", {class: "stu"},
+          h("span", {class: "chk"}, h("b", null, "Check"), (P.note ? P.note + " " : "") + CHECK_ALL),
+          h("button", {class: "linkbtn", type: "button", id: "btnView", onclick: () => openPrompt(CUR)}, "view prompt and tips"))
+      : h("footer", {class: "src"}, s.src.length ? UI.sources : " ",
+          s.src.flatMap((k, i) => [i ? " · " : null, h("a", {href: R[k][1], target: "_blank", rel: "noopener"}, R[k][0])])));
+  applySteps();
+  syncStudio();
+  fitWorld();
+}
+function fitWorld(){   // stage: when a world's text is longer than the slide allows, step the type down instead of losing lines
+  const v = $("#world"), wt = $(".wtext"), scr = $("#vp .scr"), ch = $(".chain"), ft = v && v.lastElementChild;
+  if(!v || !wt || !scr || !ch || !ft) return;
+  delete v.dataset.tight; ch.style.removeProperty("--fs");
+  if(document.documentElement.dataset.mode !== "stage" || PIC) return;
+  for(let t = 1; t <= 3 && wt.scrollHeight > scr.offsetHeight + 1; t++) v.dataset.tight = String(t);
+  let fs = parseFloat(getComputedStyle(ch).getPropertyValue("--fs")) || 14;
+  while(fs > 11.5 && ft.offsetTop + ft.offsetHeight > v.clientHeight - 8){ fs -= 0.5; ch.style.setProperty("--fs", fs + "px"); }
+}
+function applySteps(){
+  document.querySelectorAll("#world .rv").forEach(el => el.classList.toggle("pending", STEPMODE && +el.dataset.step > STEP));
+  const nb = $("#btnNext"); if(nb) nb.textContent = nextLabel();
+}
+function toggleStep(){
+  STEPMODE = !STEPMODE; STEP = STEPMODE ? 0 : MAXSTEP;
+  const b = $("#btnStep"); if(b) b.setAttribute("aria-pressed", String(STEPMODE));
+  applySteps();
+}
+function setPic(on){
+  PIC = on; document.body.dataset.pic = on ? "1" : "0";
+  const b = $("#btnPic"); if(b) b.setAttribute("aria-pressed", String(on));
+  applySteps();
+  if(!on) fitWorld();
+}
+function togglePic(){ if(VIEW === "world") setPic(!PIC); }
+function vpClick(){ if(STUDIO && !PIC && !picOf(CUR)) pickFile(CUR); else togglePic(); }
+function forward(){
+  if(VIEW !== "world") return;
+  if(STEPMODE && !PIC && STEP < MAXSTEP){ STEP++; applySteps(); return; }
+  go(CUR < S.length ? "world-" + pad(CUR + 1) : QUIZ ? "quiz" : "console");
+}
+function backward(){
+  if(VIEW !== "world") return;
+  if(STEPMODE && !PIC && STEP > 0){ STEP--; applySteps(); return; }
+  go(CUR > 1 ? "world-" + pad(CUR - 1) : "console");
+}
+
+/* ===== exit quiz =====
+   Optional: QUIZ in block 1, null for a lesson without one. It opens after the last world and from the EXIT QUIZ
+   button on the wall, at #quiz. One question at a time, one try each. Until a question is answered the picture is
+   the last world's; after the answer it switches to the screen the question comes from, with that screen's
+   Remember card under it, and the screen can be opened and left again with "Back to the quiz". Answers live in this tab until "Try again"; only the best score
+   is kept in the browser. */
+const QZ = {i: 0, picks: [], back: false, best: null};   // i: question on show, or QUIZ.items.length for the result
+try{
+  const b = JSON.parse(localStorage.getItem(KEY + "-quiz") || "null");
+  if(QUIZ && b && b.of === QUIZ.items.length && b.best >= 0 && b.best <= b.of) QZ.best = +b.best;
+}catch(e){}
+const CROSS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
+const quizScore = () => QUIZ ? QUIZ.items.reduce((k, q, i) => k + (QZ.picks[i] === q.a ? 1 : 0), 0) : 0;
+function quizFocus(id){ const el = $(id || "#qq"); if(el) el.focus({preventScroll: true}); }
+function quizReset(){ QZ.i = 0; QZ.picks = []; renderQuiz(); quizFocus(); }
+function quizPick(k){
+  if(!QUIZ || QZ.i >= QUIZ.items.length || QZ.picks[QZ.i] != null) return;
+  QZ.picks[QZ.i] = k;
+  renderQuiz(); quizFocus("#qNext");
+}
+function quizNext(){
+  if(!QUIZ || QZ.i >= QUIZ.items.length || QZ.picks[QZ.i] == null) return;
+  QZ.i++;
+  if(QZ.i >= QUIZ.items.length){
+    const sc = quizScore();
+    if(QZ.best == null || sc > QZ.best){
+      QZ.best = sc;
+      try{ localStorage.setItem(KEY + "-quiz", JSON.stringify({best: sc, of: QUIZ.items.length})); }catch(e){}
+    }
+  }
+  renderQuiz(); quizFocus();
+}
+function quizOpen(n){ QZ.back = true; go("world-" + pad(n)); }   // look at a screen, with a way back to the quiz
+function quizScreen(n){   // a screen's picture as the quiz illustration; an empty slot never offers an upload here
+  const box = screenNode(n, true), i = box.querySelector(".phtitle i");
+  if(i) i.textContent = UI.slot + " " + pad(n);
+  return box;
+}
+function renderQuiz(){
+  const v = $("#quiz"), N = QUIZ.items.length, home = S.length;
+  const done = QZ.i >= N, it = done ? null : QUIZ.items[QZ.i], pick = done ? null : QZ.picks[QZ.i], answered = pick != null;
+  const shown = answered ? it.world : home, sc = quizScore();
+  v.innerHTML = ""; delete v.dataset.tight; tint(v, S[shown - 1].g);
+  let body;
+  if(done){
+    const rk = UI.qRanks.find(r => sc >= r[0] * N) || UI.qRanks[UI.qRanks.length - 1];
+    body = h("div", {class: "qbody"},
+      h("div", {class: "eyebrow"}, `${UI.quizTitle} · ${UI.qResult}`),
+      h("h1", {class: "qq res", id: "qq", tabindex: "-1"}, h("span", {class: "score"}, `${sc} / ${N}`), h("span", {class: "rank"}, rk[1])),
+      h("p", {class: "idea"}, rk[2]),
+      h("ul", {class: "review"}, QUIZ.items.map((q, i) => {
+        const ok = QZ.picks[i] === q.a;
+        return h("li", {class: ok ? null : "no"},
+          h("span", {class: "mk", role: "img", "aria-label": ok ? UI.qRight : UI.qWrong, html: ok ? CHECK : CROSS}),
+          h("span", {class: "t"}, `${pad(q.world)} · ${S[q.world - 1].name}`),
+          ok ? null : h("button", {class: "linkbtn", type: "button", onclick: () => quizOpen(q.world)}, `${UI.qOpen} ${pad(q.world)} ›`));
+      })),
+      h("div", {class: "qfoot"},
+        h("button", {class: "btn solid", type: "button", id: "qNext", onclick: quizReset}, UI.qAgain),
+        h("button", {class: "btn", type: "button", onclick: () => go("console")}, UI.toConsole)));
+  } else {
+    body = h("div", {class: "qbody"},
+      h("div", {class: "eyebrow"}, `${UI.quizTitle} · ${UI.qWord} ${QZ.i + 1} ${UI.qOf} ${N}`),
+      h("h1", {class: "qq", id: "qq", tabindex: "-1"}, it.q),
+      h("div", {class: "opts", role: "group", "aria-label": UI.qAnswers}, it.opts.map((o, k) =>
+        h("button", {class: "opt" + (answered ? (k === it.a ? " right" : k === pick ? " wrong" : " off") : ""), type: "button", disabled: answered,
+            "aria-label": answered && k === it.a ? `${o}. ${UI.qRightA}` : answered && k === pick ? `${o}. ${UI.qWrongA}` : null,
+            onclick: () => quizPick(k)},
+          h("span", {class: "key", "aria-hidden": "true"}, "ABCD"[k]), h("span", {class: "ot"}, o)))),
+      answered ? h("article", {class: "card verdict" + (pick === it.a ? "" : " no"), role: "status"},
+        h("h3", null, pick === it.a ? UI.qRight : UI.qWrong), h("p", null, it.why)) : null,
+      h("div", {class: "qfoot"}, answered
+        ? h("button", {class: "btn solid", type: "button", id: "qNext", onclick: quizNext}, QZ.i + 1 < N ? UI.qNext : UI.qFinish)
+        : h("span", {class: "hint"}, UI.qHint)));
+  }
+  v.append(
+    h("div", {class: "bar"},
+      h("button", {class: "btn", type: "button", onclick: () => go("console")}, UI.back),
+      h("span", {class: "count"}, done ? `${sc} / ${N}` : `${pad(QZ.i + 1)} / ${pad(N)}`),
+      h("span", {class: "pips", "aria-hidden": "true"}, QUIZ.items.map((q, i) =>
+        h("i", {class: "pip" + (QZ.picks[i] == null ? (i === QZ.i ? " cur" : "") : QZ.picks[i] === q.a ? " right" : " wrong")}))),
+      h("span", {class: "spacer"}),
+      done ? null : h("span", {class: "hint"}, `${UI.qScore}: ${sc}`)),
+    h("div", {class: "qmain"},
+      h("div", {class: "qside"},
+        quizScreen(shown),
+        h("div", {class: "qcap"}, answered
+          ? [h("b", null, `${UI.qFrom} ${pad(it.world)}`), h("span", null, S[it.world - 1].name),
+             h("button", {class: "linkbtn", type: "button", onclick: () => quizOpen(it.world)}, `${UI.qOpen} ${pad(it.world)} ›`)]
+          : [h("b", null, UI.quizTitle), h("span", null, done ? UI.qCapDone : UI.qCap)]),
+        answered ? h("article", {class: "card rem"}, h("h3", null, UI.rem), h("span", {class: "hero"}, S[it.world - 1].rem[0]), h("p", null, S[it.world - 1].rem[1])) : null),
+      body));
+  fitQuiz();
+}
+function fitQuiz(){   // stage: when a question with its answers is taller than the slide, step the type down
+  const v = $("#quiz"), m = v && v.querySelector(".qmain");
+  if(!v || !m) return;
+  delete v.dataset.tight;
+  if(document.documentElement.dataset.mode !== "stage") return;
+  for(let t = 1; t <= 3 && m.offsetTop + m.offsetHeight > v.clientHeight - 8; t++) v.dataset.tight = String(t);
+}
+
+/* ===== studio =====
+   For people who can edit this page: each world offers its image prompt (block 1) to copy and takes the finished picture
+   back by paste, drop or upload. A picture is cut to 16:9 and stored with the page (two sizes as assets, their
+   ids in the shared collection "pics", one document per slide), after which it shows for every viewer.
+   Other viewers never see these controls. Opening the page with #studio switches Studio on by hand; where the
+   page has no storage, a picture then stays in the tab until reload. */
+const CAP = {db: null, assets: null};
+let PREFIX_ON = true, SSTAT = null, UNDO = null, PICKN = 0, PDN = 0, QUEUE = Promise.resolve(), remoteKey = JSON.stringify(REMOTE), dragT = 0;
+try{ PREFIX_ON = localStorage.getItem(KEY + "-prefix") !== "0"; }catch(e){}
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || "");
+const PASTEKEY = MAC ? "⌘V" : "Ctrl+V", COPYKEY = MAC ? "⌘C" : "Ctrl+C";
+const FIX_PHRASE = 'Fix only the label "…" so it reads exactly "…". Change nothing else.';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function promptText(n){
+  const p = PROMPTS[n - 1];
+  return (PREFIX_ON && n > 1 ? PROMPT_PREFIX + "\n\n" : "") + PROMPT_STYLE + "\n\n" + p.scene + "\n\n" + p.labels;
+}
+function nextEmpty(from){   // the first slide after `from` that has no picture, wrapping round; 0 when all are in
+  for(let i = 1; i <= S.length; i++){ const n = (from + i - 1) % S.length + 1; if(!picOf(n)) return n; }
+  return 0;
+}
+function tell(msg, kind){
+  SSTAT = {msg, kind: kind || ""};
+  if(VIEW === "world") syncStudio(); else setReadout(msg);
+}
+function syncStudio(){
+  const el = $("#sstat"); if(!el) return;
+  const has = !!picOf(CUR);
+  const st = SSTAT || {msg: has ? "Picture in place. Paste or drop a new one to replace it." : `No picture yet: paste it (${PASTEKEY}), drop the file here, or upload.`, kind: ""};
+  el.textContent = st.msg; el.title = st.msg; el.className = "sstat" + (st.kind ? " " + st.kind : "");
+  const u = $("#btnUndo"); if(u) u.hidden = !(UNDO && UNDO.n === CUR && CAP.db);
+  const nx = $("#btnNextCopy"), n = has ? nextEmpty(CUR) : 0;
+  if(nx){ nx.hidden = !n; if(n) nx.textContent = `Next: copy prompt ${pad(n)} ›`; }
+  const cp = $("#btnCopy"); if(cp) cp.classList.toggle("hot", !n);
+}
+function redrawPics(){
+  if(VIEW === "console"){
+    const a = document.activeElement, f = a && a.classList && a.classList.contains("tile") ? a.dataset.id : null;
+    renderConsole();
+    if(f){ const t = $(`.tile[data-id="${f}"]`); if(t) t.focus({preventScroll: true}); }
+    if(SSTAT) setReadout(SSTAT.msg);
+  } else if(VIEW === "quiz"){
+    renderQuiz();
+  } else {
+    const vp = $("#vp"); if(vp){ vp.innerHTML = ""; vp.append(screenNode(CUR, true)); }
+    syncStudio();
+  }
+}
+
+/* --- prompts --- */
+function copyText(text){   // call from a click or a key press; resolves true when the text is on the clipboard
+  const legacy = () => {
+    try{
+      const back = document.activeElement, t = h("textarea", {readonly: true, tabindex: "-1", "aria-hidden": "true"});
+      Object.assign(t.style, {position: "fixed", left: "0", top: "0", width: "1px", height: "1px", opacity: "0"});
+      t.value = text; (document.querySelector("dialog[open]") || document.body).append(t); t.select();
+      const ok = document.execCommand("copy"); t.remove();
+      if(back && back.focus) back.focus({preventScroll: true});
+      return !!ok;
+    }catch(e){ return false; }
+  };
+  try{ if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, legacy); }catch(e){}
+  return Promise.resolve(legacy());
+}
+const refHint = n => /reference/i.test(PROMPTS[n - 1].note) ? " Attach your reference image in the image chat." : "";
+function copyPrompt(n){
+  copyText(promptText(n)).then(ok => { if(ok) tell(`Prompt ${pad(n)} copied.` + refHint(n), "good"); else openPrompt(n, true); });
+}
+function copyNext(){
+  const n = nextEmpty(CUR);
+  if(!n){ tell(`All ${S.length} pictures are in.`, "good"); return; }
+  copyText(promptText(n)).then(ok => {
+    go("world-" + pad(n));
+    if(ok) tell(`Prompt ${pad(n)} copied.` + refHint(n), "good"); else openPrompt(n, true);
+  });
+}
+function openPrompt(n, blocked){
+  const d = $("#pd"); if(!d || !d.showModal) return;
+  PDN = n;
+  $("#pdT").textContent = `Prompt ${pad(n)} · ${S[n - 1].name}`;
+  const note = $("#pdN"), p = PROMPTS[n - 1];
+  note.textContent = blocked ? `Copying is blocked in this view. Select the text and press ${COPYKEY}.` : "Check: " + (p.note ? p.note + " " : "") + CHECK_ALL;
+  note.className = blocked ? "bad" : "";
+  $("#pdP").checked = PREFIX_ON;
+  $("#pdX").value = promptText(n);
+  if(!d.open) d.showModal();
+  if(blocked){ const x = $("#pdX"); x.focus(); x.select(); }
+}
+function buildDialog(){
+  const d = h("dialog", {class: "pd", id: "pd", "aria-labelledby": "pdT"},
+    h("h2", {id: "pdT"}),
+    h("p", {id: "pdN"}),
+    h("textarea", {id: "pdX", readonly: true, spellcheck: "false", "aria-label": "Image prompt"}),
+    h("label", null, h("input", {type: "checkbox", id: "pdP"}),
+      h("span", null, `Start with “${PROMPT_PREFIX}” For slides 02–${pad(S.length)}, when the whole series runs in one chat.`)),
+    h("div", {class: "drow"},
+      h("button", {class: "btn hot", type: "button", id: "pdC"}, "Copy prompt"),
+      h("button", {class: "btn", type: "button", id: "pdF"}, "Copy label-fix phrase"),
+      h("span", {class: "spacer"}),
+      h("button", {class: "btn", type: "button", id: "pdK"}, "Close")),
+    h("ul", null,
+      h("li", null, "A label is misspelled: paste the label-fix phrase into the same chat and fill in its two blanks."),
+      h("li", null, "The generator refuses the scene: send the same prompt again."),
+      h("li", null, "A character from a known cartoon shows up: regenerate, do not edit."),
+      h("li", null, "Download the picture at full size, then drop the file on the picture, or upload it.")));
+  document.body.append(d);
+  const blocked = () => { const x = $("#pdX"), n = $("#pdN"); n.textContent = `Copying is blocked in this view. Select the text and press ${COPYKEY}.`; n.className = "bad"; x.focus(); x.select(); };
+  $("#pdP").addEventListener("change", e => {
+    PREFIX_ON = e.target.checked;
+    try{ localStorage.setItem(KEY + "-prefix", PREFIX_ON ? "1" : "0"); }catch(err){}
+    $("#pdX").value = promptText(PDN);
+  });
+  $("#pdC").addEventListener("click", () => copyText(promptText(PDN)).then(ok => { if(!ok){ blocked(); return; } d.close(); tell(`Prompt ${pad(PDN)} copied.` + refHint(PDN), "good"); }));
+  $("#pdF").addEventListener("click", () => copyText(FIX_PHRASE).then(ok => { if(!ok){ $("#pdX").value = FIX_PHRASE; blocked(); return; } const n = $("#pdN"); n.textContent = "Label-fix phrase copied. Paste it into the same image chat and fill in the two blanks."; n.className = ""; }));
+  $("#pdK").addEventListener("click", () => d.close());
+}
+
+/* --- pictures --- */
+function loadPicture(blob){
+  const viaImg = () => new Promise((res, rej) => {
+    const u = URL.createObjectURL(blob), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(u); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("not an image")); };
+    im.src = u;
+  });
+  return window.createImageBitmap ? createImageBitmap(blob).catch(viaImg) : viaImg();
+}
+async function cutPicture(blob){   // centre-crop to 16:9, then two JPEGs: up to 1920 px wide and up to 640 px wide
+  const im = await loadPicture(blob), w = im.width, hgt = im.height;
+  if(!w || !hgt) throw new Error("not an image");
+  let cw = w, ch = Math.round(w * 9 / 16);
+  if(ch > hgt){ ch = hgt; cw = Math.round(hgt * 16 / 9); }
+  const sx = Math.round((w - cw) / 2), sy = Math.round((hgt - ch) / 2);
+  const cut = (tw, q) => new Promise((res, rej) => {
+    const c = document.createElement("canvas"); c.width = tw; c.height = Math.round(tw * 9 / 16);
+    const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    g.drawImage(im, sx, sy, cw, ch, 0, 0, c.width, c.height);
+    c.toBlob(b => b ? res(b) : rej(new Error("not an image")), "image/jpeg", q);
+  });
+  const large = await cut(Math.min(1920, cw), 0.86), small = await cut(Math.min(640, cw), 0.82);
+  if(im.close) im.close();
+  return {large, small, w, h: hgt, offRatio: Math.abs(w / hgt - 16 / 9) > 0.04};
+}
+function why(e){
+  const c = e && e.code;
+  if(e && e.message === "not an image") return "that file is not a picture.";
+  if(c === "too_large") return "the file is too large.";
+  if(c === "unsupported_type") return "this file type is not accepted.";
+  if(c === "quota_or_state" || c === "quota_exceeded") return "the page's storage is full.";
+  if(c === "rate_limited" || c === "resource_exhausted") return "too many requests, wait a moment and try again.";
+  if(c === "upstream_auth") return "reload the page or sign in again.";
+  if(c === "invalid_argument") return "this view has no edit rights on the page.";
+  if(c === "not_granted" || c === "capability_disabled" || c === "capability_removed" || c === "revoked") return "saving is not available in this view.";
+  return "try again.";
+}
+async function putAsset(blob){
+  try{ return await CAP.assets.upload(blob, {type: "image/jpeg"}); }
+  catch(e){ if(!e || e.code !== "store_unavailable") throw e; await sleep(900); return await CAP.assets.upload(blob, {type: "image/jpeg"}); }
+}
+function cachePics(){ try{ localStorage.setItem(KEY + "-pics", JSON.stringify(REMOTE)); }catch(e){} }
+function setPicture(n, file){ QUEUE = QUEUE.then(() => savePicture(n, file)).catch(() => {}); }   // one picture at a time
+async function savePicture(n, file){
+  const tag = pad(n), before = LOCAL[n] || null;
+  let p;
+  try{ tell(`Preparing picture ${tag}…`); p = await cutPicture(file); }
+  catch(e){ tell(`Picture ${tag}: ${why(e)}`, "bad"); return; }
+  LOCAL[n] = {l: URL.createObjectURL(p.large), s: URL.createObjectURL(p.small)};
+  redrawPics();
+  const flag = p.w < 1600 ? ` Only ${p.w} px wide: download the picture at full size for a sharper slide.` : p.offRatio ? " Not 16:9, so its edges were cropped." : "";
+  if(!(CAP.db && CAP.assets)){ tell(`Picture ${tag} is shown in this tab only: saving is not available in this view.`, "bad"); return; }
+  try{
+    tell(`Saving picture ${tag}…`);
+    const a = await putAsset(p.large), b = await putAsset(p.small);
+    const prev = REMOTE[n] ? Object.assign({}, REMOTE[n]) : null, row = {l: a.id, s: b.id, w: p.w, h: p.h};
+    await CAP.db.doc("pics/" + tag).set(Object.assign({at: Date.now()}, row));
+    REMOTE = Object.assign({}, REMOTE, {[n]: row}); remoteKey = ""; cachePics();
+    UNDO = {n, prev, before};
+    tell(`Picture ${tag} saved · ${picCount()}/${S.length}.` + flag, flag ? "warn" : "good");
+  }catch(e){
+    if(before) LOCAL[n] = before; else delete LOCAL[n];
+    redrawPics();
+    tell(`Picture ${tag} was not saved: ${why(e)}`, "bad");
+  }
+}
+function undoPicture(){   // puts back what the slide showed before the last picture saved in this tab
+  const u = UNDO; if(!u || !CAP.db) return;
+  UNDO = null;
+  const ref = CAP.db.doc("pics/" + pad(u.n));
+  QUEUE = QUEUE.then(() => u.prev ? ref.set(Object.assign({at: Date.now()}, u.prev)) : ref.delete()).then(() => {
+    if(u.before) LOCAL[u.n] = u.before; else delete LOCAL[u.n];
+    const m = Object.assign({}, REMOTE); if(u.prev) m[u.n] = u.prev; else delete m[u.n];
+    REMOTE = m; remoteKey = ""; cachePics(); redrawPics();
+    tell(`Picture ${pad(u.n)}: the change is undone.`, "good");
+  }).catch(e => { tell("Could not undo: " + why(e), "bad"); });
+}
+function pickFile(n){ const inp = $("#pick"); if(!inp) return; PICKN = n; inp.value = ""; inp.click(); }
+$("#pick").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if(f && PICKN) setPicture(PICKN, f); });
+document.addEventListener("paste", e => {
+  if(!STUDIO || document.querySelector("dialog[open]")) return;
+  const dt = e.clipboardData; if(!dt) return;
+  let f = null;
+  for(const it of Array.from(dt.items || [])) if(it.kind === "file" && /^image\//.test(it.type)){ f = it.getAsFile(); break; }
+  if(!f) f = Array.from(dt.files || []).find(x => /^image\//.test(x.type)) || null;
+  if(!f) return;
+  e.preventDefault();
+  if(VIEW === "world") setPicture(CUR, f); else setReadout("Open a screen first, then paste its picture.");
+});
+const hasFiles = e => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf("Files") >= 0;
+document.addEventListener("dragover", e => {
+  if(!hasFiles(e)) return;
+  e.preventDefault();
+  if(!STUDIO) return;
+  e.dataTransfer.dropEffect = "copy"; document.body.dataset.drag = "1";
+  clearTimeout(dragT); dragT = setTimeout(() => { document.body.dataset.drag = "0"; }, 200);
+});
+document.addEventListener("drop", e => {
+  if(!hasFiles(e)) return;
+  e.preventDefault(); document.body.dataset.drag = "0";
+  if(!STUDIO) return;
+  const f = Array.from(e.dataTransfer.files || []).find(x => /^image\//.test(x.type));
+  const tile = VIEW === "console" && e.target && e.target.closest ? e.target.closest(".tile") : null;
+  if(!f) tell("That file is not a picture.", "bad");
+  else if(VIEW === "world") setPicture(CUR, f);
+  else if(tile) setPicture(+tile.dataset.id, f);
+  else setReadout("Drop the picture on a screen, or open a screen and paste it.");
+});
+
+/* --- the page's storage --- */
+function watchPics(){
+  try{
+    CAP.db.collection("pics").onSnapshot(snap => {
+      const m = {};
+      for(const d of snap.docs){ const n = parseInt(d.id, 10), v = keepPic(d.data()); if(v && n >= 1 && n <= S.length) m[n] = v; }
+      const key = JSON.stringify(m);
+      if(key === remoteKey) return;
+      remoteKey = key; REMOTE = m; cachePics(); redrawPics();
+    }, () => {});
+  }catch(e){}
+}
+function enableStudio(byHand){
+  if(STUDIO_OK) return;
+  STUDIO_OK = true;
+  let pref = null; try{ pref = localStorage.getItem(KEY + "-studio"); }catch(e){}
+  STUDIO = byHand || pref !== "0";
+  document.body.dataset.studio = STUDIO ? "1" : "0";
+  render();
+}
+function toggleStudio(){
+  STUDIO = !STUDIO; SSTAT = null;
+  try{ localStorage.setItem(KEY + "-studio", STUDIO ? "1" : "0"); }catch(e){}
+  document.body.dataset.studio = STUDIO ? "1" : "0";
+  render();
+  const b = $("#btnStudio"); if(b) b.focus({preventScroll: true});
+}
+async function initStore(){
+  if(location.hash === "#studio") enableStudio(true);
+  for(let i = 0; i < 25 && !(window.claude && typeof window.claude.use === "function"); i++) await sleep(200);
+  if(!(window.claude && typeof window.claude.use === "function")) return;
+  const use = name => Promise.resolve().then(() => window.claude.use(name)).catch(() => null);
+  const [db, assets] = await Promise.all([use("db"), use("assets")]);
+  CAP.db = db || null; CAP.assets = assets || null;
+  if(CAP.db) watchPics();
+  if(STUDIO_OK) render(); else if(CAP.assets) enableStudio();
+}
+
+/* ===== routing ===== */
+function parseHash(){
+  const name = (location.hash || "").replace(/^#/, "");
+  if(name === "quiz" && QUIZ) return {view: "quiz", id: 0};
+  const w = /^world-(\d{2})$/.exec(name);
+  if(w){ const id = +w[1]; if(id >= 1 && id <= S.length) return {view: "world", id}; }
+  return {view: "console", id: 0};
+}
+function render(){
+  document.body.dataset.view = VIEW;
+  for(const name of ["console", "world", "quiz"]) $("#" + name).hidden = name !== VIEW;
+  if(VIEW === "console") renderConsole(); else if(VIEW === "quiz") renderQuiz(); else renderWorld();
+}
+function route(force){
+  const key = location.hash || "#console";
+  if(!force && key === lastRouted) return;
+  lastRouted = key; SSTAT = null;
+  const prev = CUR, was = VIEW, r = parseHash();
+  VIEW = r.view; CUR = r.id;
+  if(VIEW !== "world") QZ.back = false;
+  if(VIEW === "world"){ VISITED.add(CUR); saveVisited(); STEP = STEPMODE ? 0 : S[CUR - 1].boxes.length + 2; }
+  else if(PIC){ PIC = false; document.body.dataset.pic = "0"; }
+  render();
+  window.scrollTo(0, 0);
+  if(VIEW === "console"){ const back = was === "quiz" ? $("#btnQuiz") : $(`.tile[data-id="${prev}"]`); if(back && force !== "init") back.focus({preventScroll: true}); }
+  else if(VIEW === "quiz") quizFocus();
+  else { const h1 = $("#world h1"); if(h1 && !PIC) h1.focus({preventScroll: true}); else { const vp = $("#vp"); if(vp) vp.focus({preventScroll: true}); } }
+}
+function go(name){
+  const target = "#" + name;
+  if(location.hash === target || (name === "console" && !location.hash)){ route(true); return; }
+  location.hash = name;
+  route();
+}
+window.addEventListener("hashchange", () => route());
+
+/* ===== entering a world ===== */
+function stageRect(){
+  if(document.documentElement.dataset.mode === "stage") return $("#stage").getBoundingClientRect();
+  return {left: 0, top: 0, width: window.innerWidth, height: window.innerHeight};
+}
+let entering = false;
+function enterWorld(n, from){
+  const name = "world-" + pad(n);
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce || !from || entering){ go(name); return; }
+  entering = true;
+  const r = (from.querySelector(".scr") || from).getBoundingClientRect(), p = $("#portal"), R0 = stageRect();
+  p.innerHTML = ""; p.className = ""; tint(p, S[n - 1].g);
+  p.append(screenNode(n, true), h("div", {class: "rings"}), h("div", {class: "cap"}, UI.entering + " " + pad(n)));
+  Object.assign(p.style, {left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: "12px"});
+  p.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    Object.assign(p.style, {left: R0.left + "px", top: R0.top + "px", width: R0.width + "px", height: R0.height + "px", borderRadius: "0px"});
+  }));
+  setTimeout(() => { go(name); p.classList.add("out"); }, 640);
+  setTimeout(() => { p.hidden = true; p.className = ""; p.innerHTML = ""; entering = false; }, 1000);
+}
+
+/* ===== keyboard ===== */
+document.addEventListener("keydown", e => {
+  if(e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
+  const tag = (e.target.tagName || "").toLowerCase();
+  if(tag === "input" || tag === "textarea" || tag === "select") return;
+  const k = e.key;
+  if(VIEW === "quiz"){
+    if(k === "Escape"){ go("console"); return; }
+    if(QZ.i >= QUIZ.items.length) return;
+    if(QZ.picks[QZ.i] == null){
+      const n = {"1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3, "ф": 0, "и": 1, "с": 2, "в": 3}[k.toLowerCase()];
+      if(n != null && n < QUIZ.items[QZ.i].opts.length){ e.preventDefault(); quizPick(n); }
+    } else if(k === "ArrowRight" || k === "PageDown" || ((k === "Enter" || k === " ") && tag !== "button")){ e.preventDefault(); quizNext(); }
+    return;
+  }
+  if(VIEW === "console"){
+    const tiles = Array.from(document.querySelectorAll(".tile")), i = tiles.indexOf(document.activeElement);
+    if(i < 0) return;
+    const cols = Math.max(1, Math.round($(".grid").clientWidth / tiles[0].offsetWidth));
+    const d = k === "ArrowRight" ? 1 : k === "ArrowLeft" ? -1 : k === "ArrowDown" ? cols : k === "ArrowUp" ? -cols : 0;
+    if(d && tiles[i + d]){ e.preventDefault(); tiles[i + d].focus(); }
+    return;
+  }
+  if(k === "Escape"){ go("console"); }
+  else if(k === "ArrowRight" || k === "PageDown" || (k === " " && tag !== "button")){ e.preventDefault(); forward(); }
+  else if(k === "ArrowLeft" || k === "PageUp"){ e.preventDefault(); backward(); }
+  else if(k === "f" || k === "F" || k === "а" || k === "А"){ togglePic(); }
+  else if(k === "s" || k === "S" || k === "ы" || k === "Ы"){ toggleStep(); }
+  else if(STUDIO && !PIC && (k === "c" || k === "C" || k === "с" || k === "С")){ copyPrompt(CUR); }
+  else if(STUDIO && !PIC && (k === "n" || k === "N" || k === "т" || k === "Т")){ copyNext(); }
+});
+
+/* ===== fit the stage ===== */
+let MODE = "";
+function fit(){
+  const d = document.documentElement, w = window.innerWidth, hh = window.innerHeight;
+  const stage = w >= 1000 && hh > 0 && w / hh >= 1.2, mode = stage ? "stage" : "flow";
+  d.dataset.mode = mode;
+  if(stage) d.style.setProperty("--k", Math.min(w / 1280, hh / 720).toFixed(4));
+  if(MODE && mode !== MODE && !PROBLEMS.length){ MODE = mode; if(VIEW === "console") fitGrid(); else if(VIEW === "quiz") fitQuiz(); else fitWorld(); }
+  MODE = mode;
+}
+
+/* ===== check block 1, then start ===== */
+function checkData(){
+  const bad = [];
+  if(PROMPTS.length !== S.length) bad.push(`PROMPTS has ${PROMPTS.length} entries for ${S.length} worlds: one prompt per world, in the same order.`);
+  S.forEach((s, i) => {
+    const n = "World " + pad(i + 1) + ": ";
+    if(!G[s.g]) bad.push(n + `group "${s.g}" is not in G.`);
+    if(["flow", "set", "vs"].indexOf(s.kind) < 0) bad.push(n + `kind is "${s.kind}"; use flow, set or vs.`);
+    if(!Array.isArray(s.boxes) || s.boxes.length < 2 || s.boxes.length > 6) bad.push(n + "boxes takes 2 to 6 items.");
+    else if(s.kind === "vs" && s.boxes.length !== 2) bad.push(n + "a vs scheme takes exactly 2 boxes.");
+    if(!Array.isArray(s.rem) || s.rem.length !== 2) bad.push(n + "rem is [number or phrase, why it matters].");
+    if(!s.name || !s.idea || !s.ask) bad.push(n + "name, idea and ask are all needed.");
+    (s.src || []).forEach(k => { if(!R[k]) bad.push(n + `source "${k}" is not in R.`); });
+    if(!Array.isArray(s.src)) bad.push(n + "src is a list of keys from R; use [] for none.");
+  });
+  PROMPTS.forEach((p, i) => { if(!p || typeof p.scene !== "string" || typeof p.labels !== "string" || typeof p.note !== "string") bad.push("Prompt " + pad(i + 1) + " needs scene, labels and note."); });
+  if(typeof QUIZ !== "object") bad.push("QUIZ is {items: [...]}, or null for a lesson without a quiz.");
+  else if(QUIZ){
+    if(!Array.isArray(QUIZ.items) || !QUIZ.items.length || QUIZ.items.length > 12) bad.push("QUIZ.items takes 1 to 12 questions; use QUIZ = null for no quiz.");
+    else QUIZ.items.forEach((q, i) => {
+      const n = "Quiz question " + (i + 1) + ": ";
+      if(!q || typeof q.q !== "string" || !q.q || typeof q.why !== "string" || !q.why){ bad.push(n + "q and why are both needed."); return; }
+      if(!Array.isArray(q.opts) || q.opts.length < 2 || q.opts.length > 4) bad.push(n + "opts takes 2 to 4 answers.");
+      else if(!(Number.isInteger(q.a) && q.a >= 0 && q.a < q.opts.length)) bad.push(n + "a is the position of the right answer in opts, counted from 0.");
+      if(!(Number.isInteger(q.world) && q.world >= 1 && q.world <= S.length)) bad.push(n + "world is the number of the screen the question comes from.");
+    });
+    if(!Array.isArray(UI.qRanks) || !UI.qRanks.length) bad.push("UI.qRanks is needed for the quiz result: [share, title, one line], best first.");
+  }
+  return bad;
+}
+const PROBLEMS = checkData();
+window.addEventListener("resize", fit);
+fit();
+if(PROBLEMS.length){
+  $("#console").append(h("div", {class: "oops"}, h("h1", null, "The lesson data needs fixing"), h("ul", null, PROBLEMS.slice(0, 14).map(p => h("li", null, p)))));
+} else {
+  buildDialog();
+  route("init");
+  initStore();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(VIEW === "console") fitGrid(); else if(VIEW === "quiz") fitQuiz(); else fitWorld(); });
+}
+</script>
+</body>
+</html>

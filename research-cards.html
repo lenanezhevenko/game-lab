@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Lab: Research Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Research cards for the Game Lab wall: same night-lab palette, built to be read and printed.
+   One card per game: hypothesis, variables, sample size, data table, analysis, ethics. */
+:root{--bg:#120a34;--panel:#1b1149;--line:rgba(169,139,255,.3);--ink:#f2edff;--dim:#b4acdc;
+  --teal:#35e8d6;--acid:#b8ff4a;--violet:#a98bff;--magenta:#ff62ba;--amber:#ffc857;--sky:#62b6ff;--coral:#ff8a66;
+  --display:"Exo 2","Segoe UI",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--g:var(--teal)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip;
+  background-image:linear-gradient(rgba(169,139,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(169,139,255,.06) 1px,transparent 1px);background-size:40px 40px}
+a{color:var(--teal)}
+.wrap{max-width:1000px;margin:0 auto;padding:28px max(4vw,16px) 64px}
+h1{font:800 clamp(30px,5vw,44px)/1.08 var(--display);margin:0 0 10px}
+h1 span{color:var(--acid)}
+h2{font:800 26px/1.15 var(--display);margin:40px 0 12px}
+h3{font:700 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--g);margin:0 0 6px}
+p{margin:0 0 10px}
+.lede{color:var(--dim);max-width:70ch}
+.top{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;margin:14px 0 6px;font-size:14px}
+.box{background:rgba(27,17,73,.88);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.box ul,.box ol{margin:4px 0 0;padding-left:20px}
+.box li{margin:3px 0}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.jump a{flex:none;font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink)}
+.jump a:hover{border-color:var(--teal)}
+.jump b{display:block;width:100%;font:700 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{font:700 12px/1.3 var(--mono);color:var(--dim);background:rgba(10,6,32,.5)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.card{border:1px solid var(--line);border-top:3px solid var(--g);border-radius:14px;background:rgba(27,17,73,.9);padding:18px 20px 16px;margin:18px 0;break-inside:avoid}
+.card .tag{font:700 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--g)}
+.card .ttl{display:flex;justify-content:space-between;gap:6px 16px;align-items:baseline;flex-wrap:wrap}
+.card h2{margin:4px 0 6px;font-size:26px}
+.card .ttl a{font-size:13px;white-space:nowrap}
+.rq{font-size:17px;font-weight:600;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+.full{grid-column:1/-1}
+.hyp p{margin:0 0 4px}
+.hyp b{color:var(--acid)}
+.vars p{margin:0 0 4px}
+.vars b{display:inline-block;min-width:7.5em;color:var(--dim);font-weight:600}
+.dt th{color:var(--g)}
+.dt td{color:var(--dim);height:28px}
+.alt{color:var(--dim);font-size:14px;border-left:3px solid var(--amber);padding-left:10px;margin-top:4px}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.vars b{display:block;min-width:0}}
+@media print{
+  body{background:#fff;color:#111;font-size:11pt}
+  .wrap{max-width:none;padding:0}
+  .box,.card{background:#fff;border-color:#bbb;color:#111}
+  .card{border-top-color:#333;page-break-inside:avoid}
+  .card .tag,h3,.dt th,.hyp b{color:#333}
+  .lede,.vars b,.alt,.dt td,th{color:#444}
+  a{color:#111}
+  .jump,.top a.noprint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Game Lab: <span>Research Cards</span></h1>
+  <p class="lede">One card for every game on the Game Lab wall. Each card turns the five-step route into a real study plan: a hypothesis you can test, the variables, how many players you need, the empty data table, how to analyse it, and what to watch out for.</p>
+  <div class="top"><a href="game-lab.html">← Back to the Game Lab</a><span>Print this page or save it as a PDF to work on paper.</span></div>
+
+  <section class="box" id="use">
+    <h3>How to use a card</h3>
+    <ol>
+      <li><b>Read the game screen first</b>, then its card. The screen says what the game is; the card says how to study it.</li>
+      <li><b>Keep the hypothesis, or change it.</b> Every card tests one change. "Another version" gives a second idea. Change only one thing at a time.</li>
+      <li><b>Copy the data table</b> into a Google Sheet before you play. One row for every decision.</li>
+      <li><b>Check the ethics line</b> and the checklist below before you play with anyone.</li>
+    </ol>
+  </section>
+
+  <section class="box" id="size">
+    <h3>How many players do you need?</h3>
+    <p>With a small group, chance alone can make two groups look different. The margin of error tells you how big a difference must be before you can trust it. For a share (like "% who cooperate") at 95% confidence, the margin is about 1/√n.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Players in each group (n)</th><th>Margin of error for one share</th><th>Smallest difference between two groups you can trust</th></tr></thead>
+      <tbody>
+        <tr><td class="n">15</td><td class="n">± 25 points</td><td class="n">about 36 points</td></tr>
+        <tr><td class="n">30</td><td class="n">± 18 points</td><td class="n">about 25 points</td></tr>
+        <tr><td class="n">50</td><td class="n">± 14 points</td><td class="n">about 20 points</td></tr>
+        <tr><td class="n">100</td><td class="n">± 10 points</td><td class="n">about 14 points</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>Aim for 30 or more per group.</b> One class is often not enough: add another class, or run the game as a Google Form.</li>
+      <li><b>Count the right thing.</b> In group games (the common pot, auctions) the unit is the group or the auction, not the player.</li>
+      <li><b>Same players in both conditions?</b> Then you need fewer players, but half of them must do condition A first and half condition B first.</li>
+      <li><b>Too few players?</b> Call it a pilot study. Report what you saw, and say clearly that the sample is small.</li>
+    </ul>
+  </section>
+
+  <section class="box" id="ethics">
+    <h3>Ethics checklist for every game</h3>
+    <ul>
+      <li><b>Voluntary:</b> everyone can say no, and can stop at any moment.</li>
+      <li><b>Points only:</b> no money, and the points never count toward school grades.</li>
+      <li><b>No names in the data:</b> use codes like P01, P02. Keep the list of who is who away from the results, then delete it.</li>
+      <li><b>No one is embarrassed:</b> show only group results, never "who gave the least" or "who got it wrong".</li>
+      <li><b>No lies:</b> if one group is not told something (like when the game ends), explain everything to everyone afterwards.</li>
+      <li><b>Ask first:</b> get your teacher's permission before you test another class or younger students.</li>
+    </ul>
+  </section>
+
+  <section class="box" id="data">
+    <h3>Rules for the data table</h3>
+    <ul>
+      <li>One row for each decision. If a player decides 10 times, that is 10 rows.</li>
+      <li>Write the condition in every row, so you can filter the sheet later.</li>
+      <li>Keep the raw sheet unchanged. Do calculations on a copy.</li>
+    </ul>
+  </section>
+
+  <nav class="box" aria-label="Jump to a game">
+    <h3>Jump to a game</h3>
+    <div class="jump" id="jump"></div>
+  </nav>
+
+  <main id="cards"></main>
+</div>
+
+<script>
+{
+const W = {
+  dil:   {name: "World 1 · Dilemmas", c: "var(--violet)"},
+  fair:  {name: "World 2 · Fairness", c: "var(--magenta)"},
+  guess: {name: "World 3 · Guessing and Mixing", c: "var(--acid)"},
+  commit:{name: "World 4 · Commitment and Bargaining", c: "var(--amber)"},
+  info:  {name: "World 5 · Auctions, Signals, Votes", c: "var(--sky)"},
+  fast:  {name: "World 6 · Fast and Slow Thinking", c: "var(--coral)"}
+};
+
+/* n: screen number on the wall. h1/h0: hypotheses. iv/dv/ctrl: variables. n_: sample. cols: data table. an: analysis. eth: ethics. alt: another version. */
+const C = [
+{n:3, w:"dil", t:"Prisoner's Dilemma",
+ rq:"Does five minutes of talking before the game raise cooperation?",
+ h1:"Players who talk with their partner for five minutes before choosing pick Cooperate more often than players who do not talk.",
+ h0:"Talking makes no difference to the share of Cooperate choices.",
+ iv:"Talking before the game: yes or no (decided at random for each pair).",
+ dv:"Share of Cooperate choices in each condition.",
+ ctrl:"Same points table, same instructions read aloud, secret choices, one round per pair, a new partner every time.",
+ n_:"30 or more players in each condition. Each player decides once, so every row is independent.",
+ cols:["player_id","condition (talk / no talk)","partner_id","choice (C / D)","points","reason (one line)"],
+ an:"Bar chart: % Cooperate in each condition, with the margin of error on each bar. Read the reasons: what did people say?",
+ eth:"Some players will feel cheated by a partner who defected. Never show who chose what; remind everyone it is a game for points.",
+ alt:"Same game, but each player predicts the partner's choice first. Do people who expect cooperation cooperate more?"},
+
+{n:4, w:"dil", t:"Tit for Tat",
+ rq:"Does cooperation collapse in the last round when players know the game is about to end?",
+ h1:"When players know that round 10 is the last, cooperation in rounds 9–10 is lower than when they do not know when the game ends.",
+ h0:"Knowing the last round makes no difference to cooperation at the end.",
+ iv:"Last round known (group A) or not known (group B).",
+ dv:"Cooperation rate in each round, especially rounds 8–10.",
+ ctrl:"Same prisoner's dilemma points, same partner for all 10 rounds, same time per round.",
+ n_:"15 or more pairs in each group. Count pairs, not moves: the 10 moves of one pair depend on each other.",
+ cols:["pair_id","group (A / B)","round","choice_A","choice_B","points_A","points_B"],
+ an:"Line chart: % Cooperate by round, one line for A and one for B. Also count how often a player copied the partner's previous move.",
+ eth:"Group B is not told when the game ends. Explain this to everyone after the game.",
+ alt:"Program three strategies in a spreadsheet (always cooperate, always defect, tit for tat) and run your own small tournament."},
+
+{n:5, w:"dil", t:"The Common Pot",
+ rq:"Do people give more when everyone can see who gave what?",
+ h1:"Groups that see every player's contribution give more on average than groups that see only the pot total.",
+ h0:"Seeing individual contributions makes no difference to giving.",
+ iv:"What players see after each round: every contribution, or only the total.",
+ dv:"Average contribution per round, as a share of the 10 points.",
+ ctrl:"Groups of 4, 10 points each round, pot doubled and shared equally, 8 rounds, secret decisions.",
+ n_:"The group is the unit: 6 or more groups (24 players) in each condition.",
+ cols:["group_id","condition (all shown / total only)","round","player_id","contribution","pot_total","payoff"],
+ an:"Line chart: average contribution by round for each condition. Compare round 1 and round 8.",
+ eth:"Free riding is part of the game. In the 'all shown' condition use codes, not names, so nobody is blamed after class.",
+ alt:"Pot × 1.5 vs pot × 3 (the screen's version). Does a bigger multiplier raise giving?"},
+
+{n:6, w:"dil", t:"Trust Game",
+ rq:"Do investors trust a classmate more than a student from another class?",
+ h1:"Investors send more points to a trustee from their own class than to a trustee from another class.",
+ h0:"Investors send the same amount to both kinds of trustee.",
+ iv:"Who the trustee is: a classmate or a student from another class.",
+ dv:"Points sent. Second measure: share of the tripled amount the trustee returns.",
+ ctrl:"10 points, × 3, anonymous pairs, the same written instructions for everyone.",
+ n_:"25 or more pairs in each condition.",
+ cols:["pair_id","condition (classmate / other class)","sent","received (3 × sent)","returned","share_returned"],
+ an:"Mean and median sent in each condition. Scatter plot: points sent vs points returned.",
+ eth:"Never reveal which trustee returned nothing. Report only averages.",
+ alt:"Switch roles after the game. Do people who sent more also return more?"},
+
+{n:7, w:"dil", t:"Stag Hunt",
+ rq:"How big must the safe prize be before most people stop trusting their partner?",
+ h1:"When the hare is worth 5 instead of 3, fewer players choose Stag in round 1.",
+ h0:"The value of the hare makes no difference to the share choosing Stag.",
+ iv:"Value of the hare: 3 or 5 points.",
+ dv:"Share choosing Stag in round 1, and again in round 5.",
+ ctrl:"Both Stag pays 8 each, Stag alone pays 0, same partner for 5 rounds, secret choices.",
+ n_:"30 or more players in each condition.",
+ cols:["pair_id","hare_value (3 / 5)","round","choice_A","choice_B","points_A","points_B"],
+ an:"Bar chart: % Stag in round 1 and round 5 for each hare value. Does trust grow or fall over the rounds?",
+ eth:"No special risks. Keep choices anonymous when you report.",
+ alt:"Try hare values 3, 4, 5, 6 and 7 with a Google Form to find the tipping point."},
+
+{n:8, w:"dil", t:"Chicken",
+ rq:"Does announcing \"I will not swerve\" win the game, or does it just cause more crashes?",
+ h1:"In rounds where one player announces \"Straight\" first, that player wins more often than the other, and the crash rate is lower than in silent rounds.",
+ h0:"Announcements change neither who wins nor the crash rate.",
+ iv:"Announcement before choosing: none, or one player announces.",
+ dv:"Crash rate; who wins (gets 8); share of Straight choices.",
+ ctrl:"Same points table, same pairs, secret final choices. Half the pairs start with silent rounds, half with announcement rounds.",
+ n_:"15 or more pairs, each playing both kinds of round.",
+ cols:["pair_id","round","announced (none / A / B)","choice_A","choice_B","outcome (deal / crash)","winner"],
+ an:"Table: crash rate and win rate of the announcer, with and without announcements.",
+ eth:"Keep it on paper. No real racing and no physical 'chicken' challenges.",
+ alt:"Let the announcer break the promise. How often do announcers really go straight?"},
+
+{n:9, w:"fair", t:"Ultimatum Game",
+ rq:"Do people reject low offers less often when a computer, not a person, made the offer?",
+ h1:"Responders accept low offers (1–3 of 10) more often when the offer comes from a computer than from a person.",
+ h0:"Who made the offer makes no difference to acceptance.",
+ iv:"Source of the offer: a classmate or a computer.",
+ dv:"Acceptance rate of offers 1–3. Every responder answers accept or reject for every offer from 0 to 10.",
+ ctrl:"Same list of offers, same wording, same 10 points.",
+ n_:"30 or more responders in each condition.",
+ cols:["player_id","source (person / computer)","offer","accept (Y / N)"],
+ an:"Line chart: % accepted at each offer, one line per source. Where does each line cross 50%?",
+ eth:"Make the computer offers really random (for example with RAND in a spreadsheet), so you never lie to the players.",
+ alt:"10 points vs 100 points (the screen's version). Do bigger stakes change offers and rejections?"},
+
+{n:10, w:"fair", t:"Dictator Game",
+ rq:"Do dictators give less when they earned their 10 points in a quiz first?",
+ h1:"Dictators who earned their points give less than dictators who received the points for free.",
+ h0:"Earning the points makes no difference to giving.",
+ iv:"How the dictator got the 10 points: earned in a short quiz, or given.",
+ dv:"Points given; share of dictators who give 0.",
+ ctrl:"Same anonymous envelopes, same receivers, same instructions.",
+ n_:"30 or more dictators in each condition.",
+ cols:["player_id","condition (earned / given)","given","kept"],
+ an:"Histogram of points given in each condition; median and share giving 0.",
+ eth:"Make the quiz easy, so nobody feels stupid. Receivers must not be able to find out who gave little.",
+ alt:"Anonymous vs named receiver (the screen's version)."},
+
+{n:11, w:"fair", t:"Common Pot with Punishment",
+ rq:"Do punished players give more in the next round, or do they punish back?",
+ h1:"Players who were punished in one round raise their contribution in the next round.",
+ h0:"Being punished does not change the next contribution.",
+ iv:"Punished in the last round: yes or no (it happens during the game).",
+ dv:"Change in contribution from one round to the next. Second measure: punishments sent back to punishers.",
+ ctrl:"Groups of 4, pot × 2, pay 1 point to remove 3, same groups for all rounds.",
+ n_:"6 or more groups of 4. Rounds 1–6 without punishment, rounds 7–12 with it.",
+ cols:["group_id","round","player_id","contribution","punished_whom","points_spent","points_removed_from_me"],
+ an:"Line chart of average contribution, rounds 1–12. Then compare the change in contribution after being punished vs not.",
+ eth:"Punishment stays in points. Use codes, not names, and stop the game if anyone gets upset.",
+ alt:"Punishment only (screen version): average giving in rounds 1–6 vs 7–12."},
+
+{n:12, w:"guess", t:"Guess 2/3 of the Average",
+ rq:"Do students who studied game theory guess lower, and does that help them win?",
+ h1:"Students who studied game theory give lower guesses than students who did not.",
+ h0:"Studying game theory makes no difference to the guesses.",
+ iv:"Group: studied game theory (your class) or not (another class).",
+ dv:"The guess (0–100). Second measure: steps of reasoning each player describes.",
+ ctrl:"Same instructions, same prize (10 points), one round, no talking.",
+ n_:"30 or more in each group. A Google Form works well.",
+ cols:["player_id","group","guess","steps of reasoning (0 / 1 / 2 / 3+)","one-line reason"],
+ an:"Histogram of guesses for each group. Mean, median and the winning number. Look for peaks near 33, 22 and 0.",
+ eth:"No special risks. Do not publish individual guesses with names.",
+ alt:"Play two rounds with the same group (the screen's version). How far does the average fall?"},
+
+{n:13, w:"guess", t:"Rock-Paper-Scissors",
+ rq:"Can you beat a classmate in rounds 16–30 by learning their pattern from rounds 1–15?",
+ h1:"A player who studies the partner's moves in rounds 1–15 wins more than one third of rounds 16–30.",
+ h0:"The win rate in rounds 16–30 stays at about one third.",
+ iv:"Studying the pattern: the 'analyst' gets the table of rounds 1–15 before round 16; the partner does not.",
+ dv:"Analyst's win rate in rounds 16–30.",
+ ctrl:"Same partner, same scoring, moves written at the same time.",
+ n_:"15 or more pairs. Compare with the 33% you expect from chance.",
+ cols:["pair_id","round","move_A","move_B","winner","A_result_last_round (win / tie / loss)"],
+ an:"Analyst win rate vs 33%. Also: after a win, how often do players repeat the same move?",
+ eth:"No special risks. Record moves honestly.",
+ alt:"Does a player repeat a winning move more often than a losing one? (the screen's version)"},
+
+{n:14, w:"guess", t:"Guess My Number",
+ rq:"Which numbers do choosers pick when they know the guesser will halve?",
+ h1:"Choosers who are told that the guesser will halve pick numbers that halving cannot find in 4 tries more often than choosers who are not told.",
+ h0:"Being told makes no difference to the numbers chosen.",
+ iv:"Choosers told about halving, or not told.",
+ dv:"Share of chosen numbers outside the 15 numbers halving finds in 4 tries (50, 25, 75, 12, 37, 62, 88 …).",
+ ctrl:"Numbers 1–100, 5 tries, same points rule.",
+ n_:"30 or more choosers in each condition. A Google Form works.",
+ cols:["player_id","condition (told / not told)","number_chosen","tries_needed_by_halving"],
+ an:"Histogram of chosen numbers for each condition. Share that halving finds in 4 tries or fewer.",
+ eth:"No special risks.",
+ alt:"Ask guessers to play freely. Do real guessers halve, or start somewhere else?"},
+
+{n:15, w:"guess", t:"Hot Hand?",
+ rq:"Do people who feel \"hot\" actually hit more?",
+ h1:"Throws taken right after the thrower says \"I'm hot\" go in more often than the thrower's other throws.",
+ h0:"The hit rate is the same after a \"hot\" call.",
+ iv:"\"Hot\" call before the throw: yes or no.",
+ dv:"Hit rate.",
+ ctrl:"Same distance, same bin, same paper balls, 50 throws each.",
+ n_:"10 or more throwers. Compare with a simulation of coin flips at each thrower's own hit rate, not with 50%.",
+ cols:["thrower_id","throw_no","result (H / M)","called_hot (Y / N)","hits_in_a_row_before"],
+ an:"Hit rate after a hot call vs otherwise; after 3 hits vs after 3 misses. Repeat the same counting on simulated coin flips.",
+ eth:"Keep the throwing area safe. Do not compare throwers' skill by name.",
+ alt:"Hit rate after 3 hits vs after 3 misses (the screen's version)."},
+
+{n:16, w:"commit", t:"The Dollar Auction",
+ rq:"Does knowing about the trap in advance stop students from falling into it?",
+ h1:"Groups that read about the dollar auction first end with lower top bids than groups that did not.",
+ h0:"Reading about it makes no difference to the final bids.",
+ iv:"Reading a short text about the trap before playing: yes or no.",
+ dv:"Final top bid; whether bids passed the prize (10 points).",
+ ctrl:"Prize 10 points, bids rise by 1, groups of 5, the 10-second rule.",
+ n_:"The auction is the unit: 6 or more auctions per condition. With fewer, call it a pilot.",
+ cols:["auction_id","condition (read / not read)","bid_no","bidder_id","bid","seconds_since_last_bid"],
+ an:"Dot plot of final top bids for each condition, with a line at 10.",
+ eth:"Losing points can feel bad. Give everyone the same starting points and keep the points out of grades.",
+ alt:"Add a bid limit of 15. Does a known limit stop the war of bids?"},
+
+{n:17, w:"commit", t:"Tie Your Own Hands",
+ rq:"Does a commitment with a small penalty help people finish a task?",
+ h1:"Students randomly given self-set deadlines with a small point penalty finish more tasks on time than students without deadlines.",
+ h0:"Deadlines make no difference to finishing on time.",
+ iv:"Commitment: self-set deadlines with a penalty, or no deadlines (random).",
+ dv:"Tasks finished on time out of 3; day each task was finished.",
+ ctrl:"Same 3 short articles, same week, same reward for each article.",
+ n_:"20 or more students in each group.",
+ cols:["student_id","group","task_no","deadline_set","day_finished","on_time (Y / N)"],
+ an:"Mean tasks on time per group. Bar chart of the day tasks were finished.",
+ eth:"Penalties are game points only, never grades. Tasks are short, and anyone can opt out.",
+ alt:"Offer the commitment instead of assigning it. How many students choose it? (Watch out: choosers may differ from non-choosers.)"},
+
+{n:18, w:"commit", t:"Split the Pie",
+ rq:"Does a shrinking pie speed up deals, and who gains from it?",
+ h1:"Pairs with a shrinking pie reach a deal in fewer rounds than pairs with a fixed pie.",
+ h0:"The shrinking pie makes no difference to the number of rounds.",
+ iv:"Pie: shrinks by 4 points after each \"no\", or stays at 20.",
+ dv:"Rounds until a deal; first proposer's share of the final split.",
+ ctrl:"20 points, 5 minutes, first proposer decided by a coin.",
+ n_:"15 or more pairs in each condition.",
+ cols:["pair_id","condition (shrinking / fixed)","round","proposer","offer_to_other","response","pie_size"],
+ an:"Rounds to a deal per condition; mean share of the first proposer.",
+ eth:"No special risks.",
+ alt:"Do bold first offers (asking 14+ of 20) get better deals or more rejections?"},
+
+{n:19, w:"info", t:"The Winner's Curse",
+ rq:"Does the winner of a jar auction usually pay more than the jar is worth?",
+ h1:"In most auctions the winning bid is above the true value of the jar, even though the average estimate is close to it.",
+ h0:"Winning bids are not above the true value more often than below it.",
+ iv:"First test: nothing changes, you compare each winning bid with the true value. Second test: groups of 4 vs groups of 20 bidders.",
+ dv:"Winning bid minus true value; average estimate minus true value.",
+ ctrl:"Same jar, value known only to the teacher, secret bids.",
+ n_:"The auction is the unit: 5 or more jars or rounds.",
+ cols:["auction_id","jar_value","group_size","player_id","estimate","bid"],
+ an:"For each auction: winning bid − value, and average estimate − value. A dot plot shows both.",
+ eth:"Use a jar of buttons, beads or paper clips instead of sweets if anyone has food allergies.",
+ alt:"Tell half the bidders about the winner's curse first. Do they bid lower?"},
+
+{n:20, w:"info", t:"Sealed Bids",
+ rq:"Do people bid their true value when the winner pays the second-highest bid?",
+ h1:"Bids are closer to true values in the second-price auction than in the first-price auction.",
+ h0:"The auction rule makes no difference to the gap between bid and value.",
+ iv:"Auction rule: pay your own bid, or pay the second-highest bid.",
+ dv:"Bid minus value for every bidder.",
+ ctrl:"New secret value cards (1–100) each auction; same group; half the groups start with each rule.",
+ n_:"20 or more bidders, 3 or more auctions of each kind.",
+ cols:["bidder_id","auction_no","rule (first / second price)","value","bid","bid_minus_value","won (Y / N)","paid"],
+ an:"Mean of bid − value for each rule. Scatter plot of value vs bid with the line bid = value.",
+ eth:"No special risks.",
+ alt:"Which rule earns the seller more points?"},
+
+{n:21, w:"info", t:"Signals: Prove It",
+ rq:"Can buyers spot good products when only the sellers know the quality?",
+ h1:"When a guarantee costs poor sellers more, good products sell for more than poor ones; with cheap talk only, prices do not differ.",
+ h0:"Prices of good and poor products are the same in both conditions.",
+ iv:"Signal: cheap talk only, or a guarantee that costs poor sellers more.",
+ dv:"Price paid for good vs poor products; share of buyers who judged quality right.",
+ ctrl:"Same mix of cards (half good, half poor), same buyers, same rounds.",
+ n_:"10 or more sellers and 10 or more buyers, 4 or more rounds.",
+ cols:["round","condition","seller_id","quality (G / P)","guarantee (Y / N)","buyer_id","price","buyer_guess (G / P)"],
+ an:"Mean price for good and for poor products in each condition.",
+ eth:"Sellers may bluff in the cheap-talk rounds; that is the game. Explain it afterwards.",
+ alt:"Make the guarantee cost the same for everyone. Does it still work as a signal?"},
+
+{n:22, w:"info", t:"The Voting Paradox",
+ rq:"Can the order of votes change the winner with the same voters?",
+ h1:"With the same ranking cards, different voting orders produce different winners.",
+ h0:"The winner is the same whatever the order.",
+ iv:"Order of the pair votes (three orders).",
+ dv:"The winner under each order.",
+ ctrl:"Same voters, same ranking cards. For the test, deal equal numbers of A>B>C, B>C>A and C>A>B cards.",
+ n_:"9 or more voters (a multiple of 3) for the card test; the whole class for real options.",
+ cols:["voter_id","ranking","order_used","vote_round_1","vote_round_2"],
+ an:"Table of all pair results (A vs B, B vs C, C vs A) and the winner for each order.",
+ eth:"If you vote on real class options, agree with the teacher first whether the result counts.",
+ alt:"Ask real rankings of three real options. Is there a cycle?"},
+
+{n:23, w:"info", t:"The Three-Way Duel",
+ rq:"Does the weakest player do best by staying out of the fight?",
+ h1:"The weak player survives more often when it aims at the air than when it aims at the strongest player.",
+ h0:"The weak player's choice makes no difference to its survival.",
+ iv:"Weak player's plan: aim at the air, or aim at the strongest.",
+ dv:"Share of games the weak player survives.",
+ ctrl:"Same dice rules (5–6, 3–6, 2–6), same turn order, the two others aim at each other.",
+ n_:"20 or more games for each plan, then a spreadsheet simulation of 1,000 games.",
+ cols:["game_id","weak_plan","turn","shooter","target","dice","hit (Y / N)","survivors"],
+ an:"Survival % of each player for each plan; compare class games with the simulation.",
+ eth:"Paper and dice only. Nobody throws anything at anyone.",
+ alt:"Change the dice rules. When does aiming at the air stop being the best plan?"},
+
+{n:24, w:"info", t:"Schelling's Neighbourhood",
+ rq:"How mild can preferences be and still split the board into blocks?",
+ h1:"Even with the 1-in-3 rule, the share of same-colour neighbours rises far above its starting level.",
+ h0:"With the 1-in-3 rule the board stays about as mixed as at the start.",
+ iv:"Moving rule: fewer than 1 in 4, 1 in 3, or 1 in 2 matching neighbours.",
+ dv:"Average share of same-colour neighbours at the end; rounds until nobody moves.",
+ ctrl:"Same 10×10 board, same number of counters and empty squares, same random start for each rule.",
+ n_:"5 or more runs per rule, each with a new random start. A spreadsheet simulation is fine.",
+ cols:["run_id","rule","round","moves_made","avg_same_colour_share"],
+ an:"Line chart of same-colour share by round, one line per rule.",
+ eth:"This is a simple model. Do not label real neighbourhoods or groups of people; counters are colours only.",
+ alt:"Add a rule that some counters like mixed neighbours. Does the board stay mixed?"},
+
+{n:25, w:"fast", t:"Anchoring",
+ rq:"Does a random first number change people's estimates?",
+ h1:"People who first see 65 give higher estimates than people who first see 10.",
+ h0:"The first number makes no difference to the estimate.",
+ iv:"Anchor shown first: 10 or 65.",
+ dv:"Estimate of the % of world countries in Africa.",
+ ctrl:"Same question wording; random assignment (two Form links, given out in turn).",
+ n_:"30 or more answers for each version.",
+ cols:["response_id","anchor (10 / 65)","estimate","knows_about_anchoring (Y / N)"],
+ an:"Median estimate per version; two histograms; compare the gap with the margin of error.",
+ eth:"Collect no names or emails in the form.",
+ alt:"Tell half the people about anchoring first. Are they pulled less?"},
+
+{n:26, w:"fast", t:"Framing",
+ rq:"Does a gain or a loss description change people's choices?",
+ h1:"More people choose the sure option in the \"keep\" form than in the \"lose\" form.",
+ h0:"The share choosing the sure option is the same in both forms.",
+ iv:"Frame: \"keep 20 of 60 points\" or \"lose 40 of 60 points\". The other option in both: a 1-in-3 chance to keep all 60 points.",
+ dv:"Share choosing the sure option.",
+ ctrl:"Same numbers, same expected value (20 points), random assignment.",
+ n_:"30 or more answers per form; 50 is better, because the difference may be small.",
+ cols:["response_id","frame (keep / lose)","choice (sure / chance)"],
+ an:"Two shares with their margins of error in one bar chart.",
+ eth:"Use points, not lives or illness. No scary stories.",
+ alt:"Show both versions to the same people. Does the effect shrink?"},
+
+{n:27, w:"fast", t:"Loss Aversion",
+ rq:"How big must a win be before people accept a coin flip with a loss of 10?",
+ h1:"The median smallest accepted win is above 10 points, close to 20.",
+ h0:"The median smallest accepted win is 10 points: no loss aversion.",
+ iv:"Size of the possible win: 10, 15, 20, 25, 30 (every student answers all).",
+ dv:"Smallest win each student accepts.",
+ ctrl:"Same coin, same loss of 10 points, one real flip at the end for one chosen X.",
+ n_:"30 or more students.",
+ cols:["student_id","X10","X15","X20","X25","X30","smallest_X_accepted"],
+ an:"Median of smallest X; ratio median ÷ 10. Check answers are consistent (once yes, then yes for bigger X).",
+ eth:"The flip uses game points only, and the points never count toward grades.",
+ alt:"Points earned in a quiz vs points given. Are people more loss averse with earned points?"},
+
+{n:28, w:"fast", t:"The Bat and the Ball",
+ rq:"Does time pressure make the fast wrong answer more common?",
+ h1:"Students with 20 seconds per question give more fast wrong answers than students with no time limit.",
+ h0:"Time pressure makes no difference.",
+ iv:"Time: 20 seconds per question, or no limit.",
+ dv:"Correct answers out of 3; number of fast wrong answers (like 10 cents).",
+ ctrl:"Same three questions in the same order; ask who has seen them before.",
+ n_:"30 or more students in each condition.",
+ cols:["response_id","condition","q1","q2","q3","correct (0–3)","fast_wrong (0–3)","seen_before (Y / N)"],
+ an:"Mean correct per condition; share of fast wrong answers. Leave out or mark people who saw the puzzles before.",
+ eth:"Trick questions can embarrass. Keep scores anonymous and never rank students.",
+ alt:"Add a warning (\"this is a trick question\"). Does the score rise?"},
+
+{n:29, w:"fast", t:"The Endowment Effect",
+ rq:"Do owners value an object more than people who could buy it?",
+ h1:"Owners' median selling price is higher than non-owners' median buying price.",
+ h0:"Selling and buying prices are the same.",
+ iv:"Ownership: random half get the object.",
+ dv:"Price in points (selling price for owners, buying price for others).",
+ ctrl:"Same object, same price scale (0–20 points), prices written in secret.",
+ n_:"20 or more in each role.",
+ cols:["student_id","role (owner / non-owner)","price"],
+ an:"Two medians and their ratio; dot plot of all prices.",
+ eth:"Decide before you start whether owners keep the object. Random assignment, so nobody feels chosen.",
+ alt:"Owning the object for 5 minutes vs one day."},
+
+{n:30, w:"fast", t:"Linda the Bank Teller",
+ rq:"Does \"out of 100 people\" wording reduce the error?",
+ h1:"Fewer people choose \"A and B\" when the question uses \"out of 100 people\" than when it asks about probability.",
+ h0:"The wording makes no difference.",
+ iv:"Wording: probability, or \"out of 100 people\".",
+ dv:"Share choosing the joint option \"A and B\".",
+ ctrl:"Same invented profile, same two options, random assignment.",
+ n_:"30 or more answers per wording.",
+ cols:["response_id","wording","choice (A / A and B)"],
+ an:"Two shares with margins of error in one bar chart.",
+ eth:"Write invented profiles that use no stereotypes about real groups and do not look like any real classmate.",
+ alt:"Simple profile vs detailed profile. Do more details make the error bigger?"}
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+const pad = n => String(n).padStart(2, "0");
+
+document.getElementById("jump").innerHTML = Object.keys(W).map(k =>
+  `<b>${esc(W[k].name)}</b>` + C.filter(c => c.w === k).map(c => `<a href="#g${pad(c.n)}">${pad(c.n)} ${esc(c.t)}</a>`).join("")).join("");
+
+document.getElementById("cards").innerHTML = C.map(c => `
+<article class="card" id="g${pad(c.n)}" style="--g:${W[c.w].c}">
+  <div class="tag">${esc(W[c.w].name)} · Screen ${pad(c.n)}</div>
+  <div class="ttl"><h2>${esc(c.t)}</h2><a href="game-lab.html#world-${pad(c.n)}">Open screen ${pad(c.n)} ›</a></div>
+  <p class="rq">${esc(c.rq)}</p>
+  <div class="grid">
+    <section class="hyp full"><h3>Hypothesis</h3><p><b>H1:</b> ${esc(c.h1)}</p><p><b>H0:</b> ${esc(c.h0)}</p></section>
+    <section class="vars full"><h3>Variables</h3>
+      <p><b>You change</b> ${esc(c.iv)}</p><p><b>You measure</b> ${esc(c.dv)}</p><p><b>Keep the same</b> ${esc(c.ctrl)}</p></section>
+    <section><h3>Sample size</h3><p>${esc(c.n_)}</p></section>
+    <section><h3>Analysis</h3><p>${esc(c.an)}</p></section>
+    <section class="full"><h3>Data table</h3><div class="scroll"><table class="dt">
+      <thead><tr>${c.cols.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead>
+      <tbody>${[0,1].map(() => `<tr>${c.cols.map(() => "<td></td>").join("")}</tr>`).join("")}</tbody></table></div></section>
+    <section><h3>Ethics</h3><p>${esc(c.eth)}</p></section>
+    <section><h3>Another version</h3><p class="alt">${esc(c.alt)}</p></section>
+  </div>
+</article>`).join("");
+}
+</script>
+</body>
+</html>
